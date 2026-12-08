@@ -145,7 +145,7 @@
           <span id="verdictBadge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">NEUTRAL FIELD</span>
         </div>
         <p id="verdictSummary" class="text-xs text-slate-300 leading-relaxed mb-2.5">
-          Place Ship Alpha or celestial masses to evaluate where an opposing stationary ship holds a tactical energy or first-strike advantage.
+          Place Ship Alpha or celestial masses to evaluate where an opposing stationary or dynamic ship holds a tactical energy or first-strike advantage.
         </p>
 
         <!-- Alpha vs Bravo Comparative Telemetry Matrix -->
@@ -1664,7 +1664,7 @@
         }
       }
 
-      // Draw crisp iso-contour boundary at score = +0.16 (Opposing Stationary Ship Advantage threshold)
+      // Draw crisp iso-contour boundary at score = +0.16 (Opposing Ship Advantage threshold)
       ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 4]);
@@ -2443,7 +2443,7 @@
         enterPlacementMode({ kind: 'ship', shipId: 'alpha' }, 'CLICK ON SECTOR GRID TO PLACE SHIP ALPHA');
       });
       document.getElementById('btnPlaceBravo').addEventListener('click', () => {
-        enterPlacementMode({ kind: 'ship', shipId: 'bravo' }, 'CLICK ON SECTOR GRID TO PLACE STATIONARY TEST BRAVO');
+        enterPlacementMode({ kind: 'ship', shipId: 'bravo' }, 'CLICK ON SECTOR GRID TO PLACE SHIP BRAVO');
       });
       document.getElementById('btnCancelPlace').addEventListener('click', exitPlacementMode);
 
