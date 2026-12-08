@@ -90,6 +90,6 @@ Use the one-click benchmark loaders in **Section 1** of the sidebar to test key 
 
 No build tools, bundlers, or servers are required:
 
-1. Download or save `wb001_orbital_tactical_map.html`.
-2. Open `wb001_orbital_tactical_map.html` directly in any modern desktop or mobile web browser (Chrome, Firefox, Safari, Edge).
+1. Download or save `index.html`.
+2. Open `index.html` directly in any modern desktop or mobile web browser (Chrome, Firefox, Safari, Edge).
    *(Note: Requires an internet connection on initial load only to fetch Tailwind CSS CDN and Google Fonts `Inter` / `JetBrains Mono`; all physics and canvas rendering run 100% locally in vanilla JavaScript.)*
