@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WB-001 // Orbital Mechanics & Tactical Energy Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b12',
+            slatepanel: '#0d1420',
+            slateborder: '#1b283d',
+            alpha: '#22d3ee',
+            bravo: '#fb923c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #070b12;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #090e17; }
+    ::-webkit-scrollbar-thumb { background: #1e2d45; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2e4466; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #162235;
+      height: 4px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #070b12;
+    }
+    .canvas-crosshair { cursor: crosshair; }
+    .canvas-grab { cursor: grab; }
+    .canvas-grabbing { cursor: grabbing; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col lg:flex-row overflow-hidden bg-obsidian text-slate-200">
+
+  <!-- LEFT / TOP TACTICAL VIEWPORT -->
+  <main class="relative flex-1 h-[58vh] lg:h-full w-full overflow-hidden bg-[#060a10]">
+    <!-- Top Floating Header HUD -->
+    <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      <div class="pointer-events-auto flex items-center gap-2.5 bg-slatepanel/90 backdrop-blur-md border border-slateborder px-3.5 py-2 rounded-xl shadow-lg">
+        <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-bold tracking-wider text-cyan-300">WB-001</span>
+            <span class="text-slate-600">|</span>
+            <h1 class="text-xs sm:text-sm font-semibold text-slate-100 tracking-tight">Orbital Mechanics &amp; Tactical Energy Visualizer</h1>
+          </div>
+          <p class="text-[10px] font-mono text-slate-400">80 × 80 AU SOLAR SYSTEM SECTOR • EVENT-DRIVEN NEWTONIAN SOLVER</p>
+        </div>
+      </div>
+
+      <!-- Quick Map Controls -->
+      <div class="pointer-events-auto flex items-center gap-1.5 bg-slatepanel/90 backdrop-blur-md border border-slateborder p-1.5 rounded-xl shadow-lg">
+        <button id="btnZoomIn" title="Zoom In" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">+</button>
+        <button id="btnZoomOut" title="Zoom Out" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">−</button>
+        <button id="btnResetView" title="Fit Full 80x80 AU Solar System" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">80 AU FIT</button>
+        <button id="btnInnerZoom" title="Zoom to Inner System (10x10 AU)" class="px-2.5 py-1.5 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-200 font-mono text-[11px] transition">10 AU INNER</button>
+        <div class="h-4 w-[1px] bg-slateborder mx-0.5"></div>
+        <button id="btnClearBodies" title="Remove All Celestial Bodies" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/40 text-rose-300 font-mono text-[11px] transition">CLEAR MASSES</button>
+      </div>
+    </div>
+
+    <!-- Placement Mode Banner -->
+    <div id="placementBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-20 bg-indigo-950/95 border border-indigo-400/50 text-indigo-100 px-4 py-1.5 rounded-full shadow-xl flex items-center gap-2.5 text-xs font-mono">
+      <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+      <span id="placementText">CLICK ON SECTOR GRID TO PLACE CELESTIAL BODY</span>
+      <button id="btnCancelPlace" class="ml-2 px-2 py-0.5 rounded bg-indigo-800/80 hover:bg-indigo-700 text-[10px] text-white">ESC / CANCEL</button>
+    </div>
+
+    <!-- Interactive 2D Astrodynamics Canvas -->
+    <canvas id="tacticalCanvas" class="w-full h-full block"></canvas>
+
+    <!-- Bottom Left Cursor & Telemetry Bar -->
+    <div class="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="pointer-events-auto bg-slatepanel/90 backdrop-blur-md border border-slateborder px-3 py-1.5 rounded-xl font-mono text-[11px] text-slate-300 flex flex-wrap items-center gap-2.5 shadow-lg">
+        <span>POS: <strong id="hudCoords" class="text-cyan-300">+0.000, +0.000 AU</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>Φ(r): <strong id="hudPotential" class="text-indigo-300">0.00 J/kg</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>Δε (Opp−α): <strong id="hudDeltaEnergy" class="text-amber-300">0.00 kJ/kg</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>Δt ToF: <strong id="hudDeltaTof" class="text-rose-300">0.0m</strong></span>
+        <span class="text-slate-600">|</span>
+        <span id="hudAdvStatus" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">PARITY</span>
+      </div>
+    </div>
+
+    <!-- Bottom Right Legend -->
+    <div class="hidden sm:flex absolute bottom-3 right-3 z-20 bg-slatepanel/90 backdrop-blur-md border border-slateborder px-3 py-1.5 rounded-xl font-mono text-[10px] text-slate-300 items-center gap-3 shadow-lg">
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>ALPHA</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/50 border border-rose-400 inline-block"></span>OPP. ADVANTAGE</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500/35 border border-cyan-400 inline-block"></span>ALPHA HIGH-GROUND</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-rose-400 bg-rose-500/30 inline-block"></span>FIRST IMPACT</span>
+    </div>
+  </main>
+
+  <!-- RIGHT / BOTTOM CONTROL & TELEMETRY SIDEBAR -->
+  <aside class="w-full lg:w-[430px] xl:w-[460px] h-[42vh] lg:h-full bg-slatepanel border-t lg:border-t-0 lg:border-l border-slateborder flex flex-col overflow-hidden z-30">
+    <!-- Sidebar Navigation Tabs -->
+    <div class="grid grid-cols-4 border-b border-slateborder bg-[#0a101a] p-1 gap-1 shrink-0">
+      <button data-tab="tactical" class="tab-btn active py-1.5 px-1.5 rounded-lg font-mono text-[10px] font-semibold bg-slate-800 text-cyan-300 border border-cyan-500/30 transition">1. GRAVITY</button>
+      <button data-tab="dominance" class="tab-btn py-1.5 px-1.5 rounded-lg font-mono text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition">2. EDGE MAP</button>
+      <button data-tab="kinematics" class="tab-btn py-1.5 px-1.5 rounded-lg font-mono text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition">3. VECTORS</button>
+      <button data-tab="specs" class="tab-btn py-1.5 px-1.5 rounded-lg font-mono text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition">4. SPECS</button>
+    </div>
+
+    <!-- Scrollable Controls Container -->
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+
+      <!-- WB-001 CORE EVALUATION SUMMARY CARD -->
+      <section class="rounded-xl bg-[#090f19] border border-slateborder p-3 shadow-inner">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">WB-001 Energy Asymmetry Verdict</span>
+          <span id="verdictBadge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">NEUTRAL FIELD</span>
+        </div>
+        <p id="verdictSummary" class="text-xs text-slate-300 leading-relaxed mb-2.5">
+          Place Ship Alpha or celestial masses to evaluate where an opposing stationary ship holds a tactical energy or first-strike advantage.
+        </p>
+
+        <!-- Alpha vs Bravo Comparative Telemetry Matrix -->
+        <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+          <div class="rounded-lg bg-cyan-950/20 border border-cyan-500/25 p-2">
+            <div class="flex items-center justify-between text-cyan-300 font-bold mb-1">
+              <span>SHIP ALPHA</span>
+              <span id="alphaPosLabel" class="text-[10px] text-cyan-400/80">(-2.0, -1.0)</span>
+            </div>
+            <div class="space-y-0.5 text-[10px] text-slate-300">
+              <div class="flex justify-between"><span class="text-slate-400">Spec. Energy ε:</span><span id="alphaEnergy" class="font-semibold">0.00 kJ/kg</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Grav. Pot. Φ:</span><span id="alphaPot">0.00 kJ/kg</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">A→B Status:</span><span id="alphaToF" class="text-cyan-300">--</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">At Impact t*:</span><span id="alphaImpactV">--</span></div>
+            </div>
+          </div>
+
+          <div class="rounded-lg bg-orange-950/20 border border-orange-500/25 p-2">
+            <div class="flex items-center justify-between text-orange-300 font-bold mb-1">
+              <span>TEST BRAVO</span>
+              <span id="bravoPosLabel" class="text-[10px] text-orange-400/80">(+2.0, +1.0)</span>
+            </div>
+            <div class="space-y-0.5 text-[10px] text-slate-300">
+              <div class="flex justify-between"><span class="text-slate-400">Spec. Energy ε:</span><span id="bravoEnergy" class="font-semibold">0.00 kJ/kg</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Grav. Pot. Φ:</span><span id="bravoPot">0.00 kJ/kg</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">B→A Status:</span><span id="bravoToF" class="text-orange-300">--</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">At Impact t*:</span><span id="bravoImpactV">--</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: GRAVITY WELLS & TACTICAL OVERLAYS -->
+      <div id="tab-tactical" class="tab-content space-y-3.5">
+        <!-- Ship Placement & Spatial Advantage Heatmap Controls -->
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Spatial Advantage Map &amp; Ship Placement</h2>
+            <span class="text-[10px] font-mono text-rose-400">EVENT-DRIVEN</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnPlaceAlpha" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-500/40 text-cyan-200 font-mono text-[11px] font-semibold transition">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <span>PLACE SHIP ALPHA</span>
+            </button>
+            <button id="btnPlaceBravo" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-orange-950/60 hover:bg-orange-900/70 border border-orange-500/40 text-orange-200 font-mono text-[11px] font-semibold transition">
+              <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+              <span>PLACE TEST BRAVO</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="toggleAdvMap" class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-rose-500/15 border-rose-400/50 text-rose-200">
+              <span>Opp. Advantage Zones</span>
+              <span id="badgeAdvMap" class="px-1.5 py-0.2 rounded bg-rose-400 text-slate-950 font-bold text-[9px]">ON</span>
+            </button>
+
+            <button id="toggleBravoTest" class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-orange-500/15 border-orange-400/50 text-orange-200">
+              <span>Test Ship Bravo</span>
+              <span id="badgeBravoTest" class="px-1.5 py-0.2 rounded bg-orange-400 text-slate-950 font-bold text-[9px]">ON</span>
+            </button>
+          </div>
+
+          <div class="pt-0.5 flex items-center justify-between gap-2 text-xs">
+            <label for="advMetricSelect" class="font-mono text-[11px] text-slate-400">Advantage Criterion:</label>
+            <select id="advMetricSelect" class="bg-slate-900 border border-slateborder rounded-lg px-2 py-1 font-mono text-[11px] text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="combined" selected>Combined (First-Hit Δt + Orbital Energy Δε)</option>
+              <option value="tof">First-Hit Time-of-Flight Advantage (Δt)</option>
+              <option value="energy">Gravitational &amp; Orbital Energy (Δε)</option>
+            </select>
+          </div>
+          <p id="advMapDescription" class="text-[10px] text-slate-400 leading-snug">
+            Evaluates every sector coordinate against an <span class="text-rose-300 font-semibold">opposing ship matching Bravo's velocity &amp; thrust throttle</span> given Ship Alpha's position, velocity, throttle, and local gravity wells.
+          </p>
+        </section>
+
+        <!-- Tactical Layer Toggles -->
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Tactical Overlays &amp; Envelopes</h2>
+            <span class="text-[10px] font-mono text-slate-500">TOGGLE LAYERS</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="toggleEnvelopes" class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-cyan-500/15 border-cyan-400/50 text-cyan-200">
+              <span>Warped Range Envelopes</span>
+              <span id="badgeEnvelopes" class="px-1.5 py-0.2 rounded bg-cyan-400 text-slate-950 font-bold text-[9px]">ON</span>
+            </button>
+
+            <button id="toggleFieldGrid" class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-indigo-500/15 border-indigo-400/50 text-indigo-200">
+              <span>Gravity Grid Distortion</span>
+              <span id="badgeFieldGrid" class="px-1.5 py-0.2 rounded bg-indigo-400 text-slate-950 font-bold text-[9px]">ON</span>
+            </button>
+
+            <button id="toggleShipMissiles" class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-emerald-500/15 border-emerald-400/50 text-emerald-200">
+              <span>Ship-to-Ship Missiles</span>
+              <span id="badgeShipMissiles" class="px-1.5 py-0.2 rounded bg-emerald-400 text-slate-950 font-bold text-[9px]">ON</span>
+            </button>
+
+            <button id="toggleCornerMissiles" class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-purple-500/15 border-purple-400/50 text-purple-200">
+              <span>4-Corner Salvo (100×)</span>
+              <span id="badgeCornerMissiles" class="px-1.5 py-0.2 rounded bg-purple-400 text-slate-950 font-bold text-[9px]">ON</span>
+            </button>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between gap-2 text-xs">
+            <label for="cornerTargetSelect" class="font-mono text-[11px] text-slate-400">Corner Battery Target:</label>
+            <select id="cornerTargetSelect" class="bg-slate-900 border border-slateborder rounded-lg px-2.5 py-1 font-mono text-[11px] text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="split">Cross-Fire (NW/SW → Bravo, NE/SE → Alpha)</option>
+              <option value="alpha">All 4 Corners → Ship Alpha</option>
+              <option value="bravo">All 4 Corners → Ship Bravo</option>
+              <option value="center">All 4 Corners → Sector Origin (0,0)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Celestial Mass Presets -->
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Celestial Masses (Click-to-Place)</h2>
+            <span class="text-[10px] font-mono text-indigo-400">SELECT &amp; CLICK GRID</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button data-preset="asteroid" class="preset-btn flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-slate-500 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-stone-400 shrink-0 shadow-inner"></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">Asteroid (Ceres)</div>
+                <div class="font-mono text-[10px] text-slate-400">9.38 × 10²⁰ kg</div>
+              </div>
+            </button>
+
+            <button data-preset="moon" class="preset-btn flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-slate-500 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-slate-300 shrink-0 shadow-[0_0_6px_rgba(203,213,225,0.4)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">Moon (Luna)</div>
+                <div class="font-mono text-[10px] text-slate-400">7.34 × 10²² kg</div>
+              </div>
+            </button>
+
+            <button data-preset="earth" class="preset-btn flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-blue-400/50 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-blue-500 shrink-0 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">Earth (Terra)</div>
+                <div class="font-mono text-[10px] text-slate-400">5.97 × 10²⁴ kg</div>
+              </div>
+            </button>
+
+            <button data-preset="saturn" class="preset-btn flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-amber-400/50 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-amber-300 shrink-0 shadow-[0_0_10px_rgba(252,211,77,0.6)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">Saturn</div>
+                <div class="font-mono text-[10px] text-slate-400">5.68 × 10²⁶ kg</div>
+              </div>
+            </button>
+
+            <button data-preset="jupiter" class="preset-btn flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-orange-400/50 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-orange-400 shrink-0 shadow-[0_0_10px_rgba(251,146,60,0.65)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">Jupiter</div>
+                <div class="font-mono text-[10px] text-slate-400">1.90 × 10²⁷ kg</div>
+              </div>
+            </button>
+
+            <button data-preset="sun" class="preset-btn flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-yellow-400/60 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-yellow-300 shrink-0 shadow-[0_0_12px_rgba(253,224,71,0.85)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">Sun (Sol)</div>
+                <div class="font-mono text-[10px] text-slate-400">1.99 × 10³⁰ kg</div>
+              </div>
+            </button>
+
+            <button data-preset="blackhole" class="preset-btn col-span-2 flex items-center gap-2.5 p-2 rounded-lg bg-purple-950/30 hover:bg-purple-950/50 border border-purple-500/40 hover:border-purple-400 text-left transition">
+              <span class="w-4 h-4 rounded-full bg-black border-2 border-fuchsia-400 shrink-0 shadow-[0_0_12px_rgba(217,70,239,0.85)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-fuchsia-200">Stellar Black Hole (5 M☉)</div>
+                <div class="font-mono text-[10px] text-fuchsia-300/80">9.94 × 10³⁰ kg • Extreme Relativistic Well</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="pt-1 border-t border-slateborder/70">
+            <div class="text-[10px] font-mono text-slate-400 mb-1.5">QUICK SCENARIO PRESETS:</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="scenWellAmbush" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slateborder font-mono text-[10px] text-slate-200 transition">Solar System</button>
+              <button id="scenSlingshot" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slateborder font-mono text-[10px] text-slate-200 transition">Black Hole Binary</button>
+              <button id="scenEmpty" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slateborder font-mono text-[10px] text-slate-200 transition">Flat Space (0 Mass)</button>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
+              <span>ACTIVE SECTOR MASSES (<span id="bodyCount">1</span>)</span>
+              <span>DRAG ON MAP TO MOVE</span>
+            </div>
+            <div id="bodiesList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <!-- Gravitational Scale & Engagement Window Tuning -->
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Field Amplification &amp; Burn Window</h2>
+            <span id="gravScaleVal" class="font-mono text-[11px] text-indigo-300 font-semibold">10²× (Solar Tactical)</span>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-snug">
+            Across 80 AU, use <span class="font-mono text-slate-300">1×</span> for exact real-world Solar/Black Hole mechanics, or amplify <span class="font-mono text-slate-300">G</span> up to 10⁶× for planetary micro-wells.
+          </p>
+          <input id="gravScaleSlider" type="range" min="0" max="6" step="0.5" value="2" class="w-full" />
+          <div class="flex justify-between font-mono text-[9px] text-slate-500">
+            <span>1× (Real)</span>
+            <span>10²×</span>
+            <span>10⁴×</span>
+            <span>10⁵×</span>
+            <span>10⁶×</span>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between">
+            <label for="envelopeDuration" class="font-mono text-[11px] text-slate-300">Missile Envelope Window:</label>
+            <select id="envelopeDuration" class="bg-slate-900 border border-slateborder rounded-lg px-2 py-1 font-mono text-[11px] text-cyan-300">
+              <option value="3600">+1 Hour (3,600 s)</option>
+              <option value="14400" selected>+4 Hours (14,400 s)</option>
+              <option value="43200">+12 Hours (43,200 s)</option>
+              <option value="86400">+24 Hours (86,400 s)</option>
+            </select>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: PHASE-SPACE DOMINANCE & EDGE-CASE BOUNDARY MAP -->
+      <div id="tab-dominance" class="tab-content hidden space-y-3.5">
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Phase-Space Dominance Overlay</h2>
+            <button id="toggleDominanceMap" class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition">OFF</button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Evaluates a counterfactual 2D spatial grid across the active sector: if the probe ship were placed at cell <span class="font-mono text-slate-200">(x, y)</span> with current velocities and masses, which rocket impacts first?
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+            <div class="bg-slate-900/90 border border-slateborder rounded-lg p-2">
+              <label for="dominanceProbeSelect" class="block text-[9px] text-slate-400 mb-1">COUNTERFACTUAL PROBE SHIP</label>
+              <select id="dominanceProbeSelect" class="w-full bg-slate-950 border border-slateborder rounded px-2 py-1 text-[11px] text-cyan-300 focus:outline-none">
+                <option value="bravo">Vary Bravo Pos (Alpha Fixed)</option>
+                <option value="alpha">Vary Alpha Pos (Bravo Fixed)</option>
+              </select>
+            </div>
+            <div class="bg-slate-900/90 border border-slateborder rounded-lg p-2">
+              <label for="dominanceResSelect" class="block text-[9px] text-slate-400 mb-1">GRID SAMPLING DENSITY</label>
+              <select id="dominanceResSelect" class="w-full bg-slate-950 border border-slateborder rounded px-2 py-1 text-[11px] text-slate-200 focus:outline-none">
+                <option value="28">Coarse (28 × 28)</option>
+                <option value="38" selected>Balanced (38 × 38)</option>
+                <option value="50">High-Res (50 × 50)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slateborder rounded-lg px-2.5 py-2 font-mono text-[10px]">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+              <input id="cbSnapOnClick" type="checkbox" checked class="accent-cyan-400" />
+              <span>Click Map to Snap Probe Ship</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">Burn Cap:</span>
+              <select id="rocketEnduranceSelect" class="bg-slate-950 border border-slateborder rounded px-1.5 py-0.5 text-slate-200">
+                <option value="14400">4.0 h</option>
+                <option value="43200" selected>12.0 h</option>
+                <option value="86400">24.0 h</option>
+                <option value="172800">48.0 h</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-lg bg-slate-950/90 border border-slateborder p-2.5 space-y-1.5 font-mono text-[10px]">
+            <div class="text-slate-400 font-bold uppercase tracking-wider text-[9px] mb-1">PHASE-SPACE REGIME CLASSIFICATION</div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-cyan-500/45 border border-cyan-400 inline-block"></span>Alpha Win Zone (t*α &lt; t*β)</span>
+              <span id="statAlphaPct" class="text-cyan-300 font-semibold">--%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-orange-500/45 border border-orange-400 inline-block"></span>Bravo Win Zone (t*β &lt; t*α)</span>
+              <span id="statBravoPct" class="text-orange-300 font-semibold">--%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-fuchsia-500/75 border border-fuchsia-300 inline-block"></span>Mutual-Kill Separatrix (|Δt| ≤ 2m)</span>
+              <span id="statTiePct" class="text-fuchsia-300 font-semibold">--%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-emerald-400/70 border border-emerald-300 inline-block"></span>Slingshot / Gravity Inversion Pocket</span>
+              <span id="statPocketPct" class="text-emerald-300 font-semibold">--%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-rose-500/60 border border-rose-400 inline-block"></span>Planetary Occlusion / Core Impact</span>
+              <span id="statOccludePct" class="text-rose-300 font-semibold">--%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-slate-800 border border-slate-600 inline-block"></span>Fuel Exhaustion / Escape Miss</span>
+              <span id="statMissPct" class="text-slate-400 font-semibold">--%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Curated Orbital Combat Edge-Case Scenario Presets -->
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Curated Edge-Case Scenarios</h2>
+            <span class="font-mono text-[9px] text-cyan-400">AUTO-ENABLES PHASE MAP</span>
+          </div>
+          <div class="space-y-1.5">
+            <button id="edgeScenHighGround" class="w-full text-left p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-cyan-400/50 transition">
+              <div class="flex items-center justify-between font-mono text-[11px] font-semibold text-cyan-300">
+                <span>1. Gravity Well Ambush (High-Ground)</span>
+                <span class="text-[9px] text-slate-400">DOWN-WELL ΔΦ</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Alpha perched higher in Saturn's well fires downward against Bravo climbing out.</p>
+            </button>
+
+            <button id="edgeScenSlingshot" class="w-full text-left p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-emerald-400/50 transition">
+              <div class="flex items-center justify-between font-mono text-[11px] font-semibold text-emerald-300">
+                <span>2. Gravitational Slingshot Bypass</span>
+                <span class="text-[9px] text-slate-400">CURVED ASSIST</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Grazing trajectories whip around a deep well to create non-intuitive inversion pockets.</p>
+            </button>
+
+            <button id="edgeScenOcclusion" class="w-full text-left p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-rose-400/50 transition">
+              <div class="flex items-center justify-between font-mono text-[11px] font-semibold text-rose-300">
+                <span>3. Planetary Occlusion / Core Trap</span>
+                <span class="text-[9px] text-slate-400">LOS SHADOW</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Massive body along the line-of-sight captures one rocket while the rival curves around.</p>
+            </button>
+
+            <button id="edgeScenVelocityFlip" class="w-full text-left p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-fuchsia-400/50 transition">
+              <div class="flex items-center justify-between font-mono text-[11px] font-semibold text-fuchsia-300">
+                <span>4. Head-On vs. Tail-Chase Velocity Flip</span>
+                <span class="text-[9px] text-slate-400">KINEMATIC SHIFT</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">High closing vs. receding velocity vectors bend the mutual-kill separatrix.</p>
+            </button>
+
+            <button id="edgeScenCornerCrossfire" class="w-full text-left p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slateborder hover:border-purple-400/50 transition">
+              <div class="flex items-center justify-between font-mono text-[11px] font-semibold text-purple-300">
+                <span>5. 4-Corner Salvo Crossfire Interference</span>
+                <span class="text-[9px] text-slate-400">MULTI-AXIS WELL</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Binary gravity wells warp both ship-to-ship envelopes and 100× corner salvos.</p>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: PREDICTIVE POSSIBILITY GRAPHS & VELOCITY INPUTS -->
+      <div id="tab-kinematics" class="tab-content hidden space-y-3.5">
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Predictive Possibility Graphs</h2>
+            <button id="togglePredictive" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-cyan-400 text-slate-950">ACTIVE</button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Set instantaneous velocity vectors (<span class="font-mono text-slate-200">km/s</span>) to project future ballistic trajectories and reachability bubbles.
+          </p>
+
+          <div class="grid grid-cols-4 gap-1.5 font-mono text-[11px]">
+            <label class="flex items-center justify-center gap-1.5 bg-slate-900 border border-slateborder rounded-lg py-1.5 cursor-pointer">
+              <input type="checkbox" class="horizon-cb accent-cyan-400" value="300" checked />
+              <span>+5m</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 bg-slate-900 border border-slateborder rounded-lg py-1.5 cursor-pointer">
+              <input type="checkbox" class="horizon-cb accent-cyan-400" value="3600" checked />
+              <span>+1h</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 bg-slate-900 border border-slateborder rounded-lg py-1.5 cursor-pointer">
+              <input type="checkbox" class="horizon-cb accent-cyan-400" value="28800" checked />
+              <span>+8h</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 bg-slate-900 border border-slateborder rounded-lg py-1.5 cursor-pointer">
+              <input type="checkbox" class="horizon-cb accent-cyan-400" value="86400" checked />
+              <span>+24h</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Ship Alpha Velocity Controls -->
+        <section class="rounded-xl bg-cyan-950/15 border border-cyan-500/30 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-cyan-300">SHIP ALPHA VELOCITY (km/s)</span>
+            <button id="btnZeroAlpha" class="px-2 py-0.5 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 font-mono text-[10px] text-cyan-200">ZERO VEL</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Vx (km/s)</label>
+              <input id="alphaVx" type="number" step="1" value="18" class="w-full bg-slate-900 border border-slateborder rounded-lg px-2.5 py-1.5 text-cyan-200 focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Vy (km/s)</label>
+              <input id="alphaVy" type="number" step="1" value="10" class="w-full bg-slate-900 border border-slateborder rounded-lg px-2.5 py-1.5 text-cyan-200 focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+          <div class="flex justify-between font-mono text-[10px] text-slate-400 pt-1 border-t border-cyan-500/15">
+            <span>Speed: <strong id="alphaSpeedReadout" class="text-cyan-300">20.59 km/s</strong></span>
+            <span>Local v_esc: <strong id="alphaVescReadout" class="text-slate-200">0.00 km/s</strong></span>
+          </div>
+          <!-- Ship Alpha Thrust Throttle Slider & Heading Control -->
+          <div class="pt-2 border-t border-cyan-500/15 space-y-2">
+            <div class="flex items-center justify-between font-mono text-[10px]">
+              <span class="text-slate-300 font-semibold">THRUST THROTTLE (¼ POWER)</span>
+              <span id="alphaThrottleLabel" class="text-cyan-300 font-bold">100% (15.00 m/s²)</span>
+            </div>
+            <input id="alphaThrottleSlider" type="range" min="0" max="1" step="0.25" value="1" class="w-full accent-cyan-400" />
+            <div class="flex justify-between font-mono text-[9px] text-slate-500">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 font-mono text-[10px]">
+              <span class="text-slate-300">THRUST HEADING (DRAG ARROW):</span>
+              <div class="flex items-center gap-1.5">
+                <input id="alphaThrustAngle" type="number" step="5" value="29" class="w-16 bg-slate-900 border border-slateborder rounded px-1.5 py-0.5 text-amber-300 text-right focus:outline-none focus:border-amber-400" />
+                <span class="text-slate-400">°</span>
+                <button id="btnAlignAlphaVel" title="Align Thrust with Velocity" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-cyan-200 border border-slate-600">PROGRADE</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ship Bravo Velocity Controls -->
+        <section class="rounded-xl bg-orange-950/15 border border-orange-500/30 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-orange-300">TEST BRAVO VELOCITY (km/s)</span>
+            <button id="btnZeroBravo" class="px-2 py-0.5 rounded bg-orange-950 hover:bg-orange-900 border border-orange-500/40 font-mono text-[10px] text-orange-200">STATIONARY (0)</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Vx (km/s)</label>
+              <input id="bravoVx" type="number" step="1" value="0" class="w-full bg-slate-900 border border-slateborder rounded-lg px-2.5 py-1.5 text-orange-200 focus:outline-none focus:border-orange-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Vy (km/s)</label>
+              <input id="bravoVy" type="number" step="1" value="0" class="w-full bg-slate-900 border border-slateborder rounded-lg px-2.5 py-1.5 text-orange-200 focus:outline-none focus:border-orange-400" />
+            </div>
+          </div>
+          <div class="flex justify-between font-mono text-[10px] text-slate-400 pt-1 border-t border-orange-500/15">
+            <span>Speed: <strong id="bravoSpeedReadout" class="text-orange-300">0.00 km/s</strong></span>
+            <span>Local v_esc: <strong id="bravoVescReadout" class="text-slate-200">0.00 km/s</strong></span>
+          </div>
+          <!-- Ship Bravo Thrust Throttle Slider & Heading Control -->
+          <div class="pt-2 border-t border-orange-500/15 space-y-2">
+            <div class="flex items-center justify-between font-mono text-[10px]">
+              <span class="text-slate-300 font-semibold">THRUST THROTTLE (¼ POWER)</span>
+              <span id="bravoThrottleLabel" class="text-orange-300 font-bold">100% (15.00 m/s²)</span>
+            </div>
+            <input id="bravoThrottleSlider" type="range" min="0" max="1" step="0.25" value="1" class="w-full accent-orange-400" />
+            <div class="flex justify-between font-mono text-[9px] text-slate-500">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 font-mono text-[10px]">
+              <span class="text-slate-300">THRUST HEADING (DRAG ARROW):</span>
+              <div class="flex items-center gap-1.5">
+                <input id="bravoThrustAngle" type="number" step="5" value="180" class="w-16 bg-slate-900 border border-slateborder rounded px-1.5 py-0.5 text-amber-300 text-right focus:outline-none focus:border-amber-400" />
+                <span class="text-slate-400">°</span>
+                <button id="btnAlignBravoVel" title="Align Thrust with Velocity" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-orange-200 border border-slate-600">PROGRADE</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: WB-001 BASELINE SPECIFICATIONS -->
+      <div id="tab-specs" class="tab-content hidden space-y-3.5">
+        <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2 font-mono text-[11px]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2">WB-001 Combatant &amp; Ordnance Baseline</h2>
+          <div class="flex justify-between py-1 border-b border-slateborder/60">
+            <span class="text-slate-400">Combat Sector Grid:</span>
+            <span class="text-slate-200">80.0 × 80.0 AU (Full Solar System)</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slateborder/60">
+            <span class="text-slate-400">Ship Dry/Wet Mass:</span>
+            <span class="text-slate-200">120,000 kg (Identical)</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slateborder/60">
+            <span class="text-slate-400">Ship Thrust (10× Modern):</span>
+            <span class="text-cyan-300">15.0 m/s² (~1.53 g)</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slateborder/60">
+            <span class="text-slate-400">Guided Missile (100× Modern):</span>
+            <span class="text-rose-300">150.0 m/s² (~15.3 g)</span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span class="text-slate-400">Opposing Advantage Model:</span>
+            <span class="text-amber-300">Opponent Vel &amp; Accel Probe</span>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * ============================================================================
+     * WB-001 PHYSICAL CONSTANTS & BASELINE SPECIFICATIONS
+     * ============================================================================
+     */
+    const AU_METERS = 1.495978707e11;
+    const G_REAL = 6.67430e-11;
+    const SECTOR_AU = 80.0;
+    const HALF_SECTOR = SECTOR_AU / 2;
+
+    const SPECS = {
+      shipMassKg: 120000,
+      shipThrustAccel: 15.0,
+      missileThrustAccel: 150.0
+    };
+
+    const CELESTIAL_PRESETS = {
+      asteroid: {
+        type: 'asteroid',
+        name: 'Asteroid (Ceres)',
+        mass: 9.3835e20,
+        radiusKm: 469.7,
+        color: '#a8a29e',
+        glow: 'rgba(168, 162, 158, 0.35)',
+        drawRadius: 5
+      },
+      moon: {
+        type: 'moon',
+        name: 'Moon (Luna)',
+        mass: 7.342e22,
+        radiusKm: 1737.4,
+        color: '#cbd5e1',
+        glow: 'rgba(203, 213, 225, 0.45)',
+        drawRadius: 7
+      },
+      earth: {
+        type: 'earth',
+        name: 'Earth (Terra)',
+        mass: 5.9722e24,
+        radiusKm: 6371.0,
+        color: '#3b82f6',
+        glow: 'rgba(59, 130, 246, 0.55)',
+        drawRadius: 9
+      },
+      saturn: {
+        type: 'saturn',
+        name: 'Saturn',
+        mass: 5.6834e26,
+        radiusKm: 58232.0,
+        color: '#fbbf24',
+        glow: 'rgba(251, 191, 36, 0.55)',
+        drawRadius: 12,
+        hasRings: true
+      },
+      jupiter: {
+        type: 'jupiter',
+        name: 'Jupiter',
+        mass: 1.8982e27,
+        radiusKm: 69911.0,
+        color: '#fb923c',
+        glow: 'rgba(251, 146, 60, 0.6)',
+        drawRadius: 14
+      },
+      sun: {
+        type: 'sun',
+        name: 'Sun (Sol)',
+        mass: 1.9885e30,
+        radiusKm: 696340.0,
+        color: '#fde047',
+        glow: 'rgba(253, 224, 71, 0.78)',
+        drawRadius: 19,
+        isStar: true
+      },
+      blackhole: {
+        type: 'blackhole',
+        name: 'Black Hole (5 M☉)',
+        mass: 9.9425e30,
+        radiusKm: 14.77,
+        color: '#050508',
+        glow: 'rgba(217, 70, 239, 0.85)',
+        drawRadius: 15,
+        isBlackHole: true
+      }
+    };
+
+    const state = {
+      zoom: 1.0,
+      panX: 0.0,
+      panY: 0.0,
+      gravExponent: 2.0,
+      envelopeWindowSec: 14400,
+      horizons: [300, 3600, 28800, 86400],
+
+      layers: {
+        advantageMap: true,
+        showBravo: true,
+        dominanceMap: false,
+        envelopes: true,
+        fieldGrid: true,
+        shipMissiles: true,
+        cornerMissiles: true,
+        predictive: true
+      },
+
+      dominance: {
+        probeShip: 'bravo',
+        resolution: 38,
+        snapOnClick: true,
+        maxEnduranceSec: 43200
+      },
+
+      advantageMode: 'combined',
+      cornerTargetMode: 'split',
+
+      ships: {
+        alpha: {
+          id: 'alpha',
+          name: 'Alpha',
+          color: '#22d3ee',
+          x: -8.0,
+          y: -4.0,
+          vx: 18000,
+          vy: 10000,
+          throttle: 1.0,
+          thrustAngleRad: Math.atan2(10000, 18000)
+        },
+        bravo: {
+          id: 'bravo',
+          name: 'Bravo',
+          color: '#fb923c',
+          x: 11.0,
+          y: 6.0,
+          vx: 0,
+          vy: 0,
+          throttle: 1.0,
+          thrustAngleRad: Math.PI
+        }
+      },
+
+      bodies: [
+        {
+          id: 'body-1',
+          ...CELESTIAL_PRESETS.sun,
+          x: 0.0,
+          y: 0.0
+        },
+        {
+          id: 'body-2',
+          ...CELESTIAL_PRESETS.jupiter,
+          x: 5.2,
+          y: 0.0
+        },
+        {
+          id: 'body-3',
+          ...CELESTIAL_PRESETS.saturn,
+          x: -7.5,
+          y: 5.8
+        }
+      ],
+
+      placingMode: null,
+      draggingEntity: null,
+      hoverPosAU: { x: 0, y: 0 },
+      nextBodyId: 4
+    };
+
+    let analysisCache = {
+      advantageField: null,
+      engagement: null,
+      cornerPaths: [],
+      alphaEnvelope: [],
+      bravoEnvelope: [],
+      alphaPredictions: [],
+      bravoPredictions: [],
+      alphaStats: null,
+      bravoStats: null,
+      dominanceGrid: null
+    };
+
+    const canvas = document.getElementById('tacticalCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let dpr = window.devicePixelRatio || 1;
+
+    /**
+     * ============================================================================
+     * COORDINATE TRANSFORMATIONS & FORMATTING HELPERS
+     * ============================================================================
+     */
+    function getBasePixelsPerAU() {
+      const minDim = Math.min(canvasWidth || 800, canvasHeight || 600);
+      return (minDim * 0.84) / SECTOR_AU;
+    }
+
+    function auToScreen(xAU, yAU) {
+      const scale = getBasePixelsPerAU() * state.zoom;
+      return {
+        x: canvasWidth * 0.5 + (xAU - state.panX) * scale,
+        y: canvasHeight * 0.5 - (yAU - state.panY) * scale
+      };
+    }
+
+    function screenToAU(sx, sy) {
+      const scale = getBasePixelsPerAU() * state.zoom;
+      return {
+        x: state.panX + (sx - canvasWidth * 0.5) / scale,
+        y: state.panY - (sy - canvasHeight * 0.5) / scale
+      };
+    }
+
+    function getPointerCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        sx: e.clientX - rect.left,
+        sy: e.clientY - rect.top
+      };
+    }
+
+    function formatEnergy(jPerKg) {
+      const absVal = Math.abs(jPerKg);
+      if (absVal >= 1e9) return `${(jPerKg / 1e9).toFixed(2)} GJ/kg`;
+      if (absVal >= 1e6) return `${(jPerKg / 1e6).toFixed(2)} MJ/kg`;
+      return `${(jPerKg / 1e3).toFixed(2)} kJ/kg`;
+    }
+
+    function formatDuration(sec) {
+      if (!isFinite(sec) || sec <= 0) return '--';
+      if (sec < 60) return `${sec.toFixed(0)}s`;
+      const mins = sec / 60;
+      if (mins < 120) return `${mins.toFixed(1)}m`;
+      return `${(sec / 3600).toFixed(2)}h`;
+    }
+
+    function formatHorizonLabel(sec) {
+      if (sec < 3600) return `+${Math.round(sec / 60)}m`;
+      return `+${Math.round(sec / 3600)}h`;
+    }
+
+    /**
+     * ============================================================================
+     * NEWTONIAN GRAVITATION & RK4 INTEGRATOR
+     * ============================================================================
+     */
+    function getEffectiveG() {
+      return G_REAL * Math.pow(10, state.gravExponent);
+    }
+
+    function evaluateGravityField(xAU, yAU) {
+      const Geff = getEffectiveG();
+      let ax = 0;
+      let ay = 0;
+      let phi = 0;
+      const softeningM = 0.03 * AU_METERS;
+
+      for (const b of state.bodies) {
+        const dx = (b.x - xAU) * AU_METERS;
+        const dy = (b.y - yAU) * AU_METERS;
+        const r2 = dx * dx + dy * dy + softeningM * softeningM;
+        const r = Math.sqrt(r2);
+        const invR3 = 1.0 / (r2 * r);
+
+        ax += Geff * b.mass * dx * invR3;
+        ay += Geff * b.mass * dy * invR3;
+        phi -= (Geff * b.mass) / r;
+      }
+
+      return { ax, ay, phi, gMag: Math.hypot(ax, ay) };
+    }
+
+    function computeOrbitalEnergyState(xAU, yAU, vx, vy) {
+      const field = evaluateGravityField(xAU, yAU);
+      const v2 = vx * vx + vy * vy;
+      const kinetic = 0.5 * v2;
+      const specificEnergy = kinetic + field.phi;
+      const vEsc = Math.sqrt(Math.max(0, -2 * field.phi));
+      return {
+        phi: field.phi,
+        kinetic,
+        specificEnergy,
+        vEsc,
+        speed: Math.sqrt(v2)
+      };
+    }
+
+    function rk4Step(st, dt, accelFn) {
+      const a1 = accelFn(st.x, st.y, st.vx, st.vy);
+
+      const x2 = st.x + 0.5 * dt * st.vx;
+      const y2 = st.y + 0.5 * dt * st.vy;
+      const vx2 = st.vx + 0.5 * dt * a1.ax;
+      const vy2 = st.vy + 0.5 * dt * a1.ay;
+      const a2 = accelFn(x2, y2, vx2, vy2);
+
+      const x3 = st.x + 0.5 * dt * vx2;
+      const y3 = st.y + 0.5 * dt * vy2;
+      const vx3 = st.vx + 0.5 * dt * a2.ax;
+      const vy3 = st.vy + 0.5 * dt * a2.ay;
+      const a3 = accelFn(x3, y3, vx3, vy3);
+
+      const x4 = st.x + dt * vx3;
+      const y4 = st.y + dt * vy3;
+      const vx4 = st.vx + dt * a3.ax;
+      const vy4 = st.vy + dt * a3.ay;
+      const a4 = accelFn(x4, y4, vx4, vy4);
+
+      return {
+        x: st.x + (dt / 6) * (st.vx + 2 * vx2 + 2 * vx3 + vx4),
+        y: st.y + (dt / 6) * (st.vy + 2 * vy2 + 2 * vy3 + vy4),
+        vx: st.vx + (dt / 6) * (a1.ax + 2 * a2.ax + 2 * a3.ax + a4.ax),
+        vy: st.vy + (dt / 6) * (a1.ay + 2 * a2.ay + 2 * a3.ay + a4.ay)
+      };
+    }
+
+    function getShipThrustVector(ship) {
+      const mag = SPECS.shipThrustAccel * (ship.throttle ?? 1.0);
+      const ang = ship.thrustAngleRad ?? 0;
+      return {
+        ax: Math.cos(ang) * mag,
+        ay: Math.sin(ang) * mag,
+        mag,
+        ang
+      };
+    }
+
+    function getThrustHandleScreenPos(ship) {
+      const s = auToScreen(ship.x, ship.y);
+      const ang = ship.thrustAngleRad ?? 0;
+      const throttle = ship.throttle ?? 1.0;
+      const lenPx = 34 + throttle * 32;
+      return {
+        sx: s.x + Math.cos(ang) * lenPx,
+        sy: s.y - Math.sin(ang) * lenPx,
+        originX: s.x,
+        originY: s.y,
+        lenPx,
+        ang
+      };
+    }
+
+    /**
+     * ============================================================================
+     * SPATIAL OPPOSING-SHIP (VELOCITY & ACCELERATION) ADVANTAGE FIELD SOLVER
+     * Evaluates every sector point assuming an opposing ship with Test Bravo's
+     * configured velocity vector (vx, vy), thrust throttle, and thrust direction.
+     * ============================================================================
+     */
+    function evaluateOpponentAdvantageAtPoint(xAU, yAU) {
+      const alpha = state.ships.alpha;
+      const bravo = state.ships.bravo;
+      const alphaSt = analysisCache.alphaStats || computeOrbitalEnergyState(alpha.x, alpha.y, alpha.vx, alpha.vy);
+
+      const oppVx = bravo.vx || 0;
+      const oppVy = bravo.vy || 0;
+      const alphaThrustVec = getShipThrustVector(alpha);
+      const oppThrustVec = getShipThrustVector(bravo);
+
+      const oppSt = computeOrbitalEnergyState(xAU, yAU, oppVx, oppVy);
+      const deltaEnergy = oppSt.specificEnergy - alphaSt.specificEnergy;
+
+      const dx = xAU - alpha.x;
+      const dy = yAU - alpha.y;
+      const distAU = Math.hypot(dx, dy);
+
+      if (distAU < 0.05) {
+        return {
+          deltaEnergy: 0,
+          deltaTofSec: 0,
+          tAlphaToOpp: 0,
+          tOppToAlpha: 0,
+          score: 0,
+          status: 'CO-LOCATED'
+        };
+      }
+
+      const distM = distAU * AU_METERS;
+      const ux = dx / distAU;
+      const uy = dy / distAU;
+
+      const midG = evaluateGravityField((alpha.x + xAU) * 0.5, (alpha.y + yAU) * 0.5);
+      const gAlongAtoOpp = midG.ax * ux + midG.ay * uy;
+
+      // Project each ship's directional thrust vector along the engagement axis
+      const alphaThrustAlong = alphaThrustVec.ax * ux + alphaThrustVec.ay * uy;
+      const oppThrustAlong = -(oppThrustVec.ax * ux + oppThrustVec.ay * uy);
+
+      // Relative closing velocity and lateral crossing velocity along line-of-sight
+      const relVx = alpha.vx - oppVx;
+      const relVy = alpha.vy - oppVy;
+      const vClosingAtoOpp = relVx * ux + relVy * uy;
+      const vCross = Math.hypot(relVx - vClosingAtoOpp * ux, relVy - vClosingAtoOpp * uy);
+      const lateralPenaltySec = (vCross / SPECS.missileThrustAccel) * 0.65;
+
+      // Effective acceleration includes missile thrust (100x), gravity gradient, and directional ship thrust vectors
+      const aEffAtoOpp = Math.max(120, SPECS.missileThrustAccel + gAlongAtoOpp * 0.85 + (alphaThrustAlong - oppThrustAlong * 0.5));
+      const aEffOpptoA = Math.max(120, SPECS.missileThrustAccel - gAlongAtoOpp * 0.85 + (oppThrustAlong - alphaThrustAlong * 0.5));
+
+      const solveTof = (v0, aEff, d) => {
+        const disc = Math.max(0, v0 * v0 + 2 * aEff * d);
+        return (-v0 + Math.sqrt(disc)) / aEff;
+      };
+
+      const tAlphaToOpp = solveTof(vClosingAtoOpp, aEffAtoOpp, distM) + lateralPenaltySec;
+      const tOppToAlpha = solveTof(-vClosingAtoOpp, aEffOpptoA, distM) + lateralPenaltySec;
+      const deltaTofSec = tAlphaToOpp - tOppToAlpha;
+
+      const normTof = Math.tanh(deltaTofSec / 180.0);
+      const energyScale = Math.max(1e6, Math.abs(alphaSt.phi) * 0.35 + 5e7);
+      const normEnergy = Math.tanh(deltaEnergy / energyScale);
+
+      let score = 0;
+      if (state.advantageMode === 'tof') {
+        score = normTof;
+      } else if (state.advantageMode === 'energy') {
+        score = normEnergy;
+      } else {
+        score = 0.65 * normTof + 0.35 * normEnergy;
+      }
+
+      let status = 'PARITY ZONE';
+      if (score >= 0.16) {
+        status = deltaTofSec > 15 && deltaEnergy > 0
+          ? 'OPP. FIRST-HIT & ENERGY ADV.'
+          : deltaTofSec > 15
+            ? 'OPP. FIRST-HIT ADVANTAGE'
+            : 'OPP. VEL/ENERGY ADVANTAGE';
+      } else if (score <= -0.16) {
+        status = 'ALPHA VECTOR / ACCEL ADVANTAGE';
+      }
+
+      return {
+        deltaEnergy,
+        deltaTofSec,
+        tAlphaToOpp,
+        tOppToAlpha,
+        score,
+        status
+      };
+    }
+
+    function computeSpatialAdvantageField() {
+      const cols = 48;
+      const rows = 48;
+      const cellAU = SECTOR_AU / cols;
+      const grid = new Float32Array(cols * rows);
+
+      for (let r = 0; r < rows; r++) {
+        const yAU = HALF_SECTOR - (r + 0.5) * cellAU;
+        for (let c = 0; c < cols; c++) {
+          const xAU = -HALF_SECTOR + (c + 0.5) * cellAU;
+          const res = evaluateOpponentAdvantageAtPoint(xAU, yAU);
+          grid[r * cols + c] = res.score;
+        }
+      }
+
+      return { cols, rows, cellAU, grid };
+    }
+
+    /**
+     * ============================================================================
+     * GUIDED MISSILE DUEL & GRAVITY-WARPED RANGE ENVELOPES
+     * ============================================================================
+     */
+    function simulateGuidedMissile(launcher, target, maxTimeSec = 43200) {
+      const dt = Math.max(25, Math.min(120, Math.round(maxTimeSec / 600)));
+      const maxSteps = Math.ceil(maxTimeSec / dt);
+      const hitRadiusM = 0.08 * AU_METERS;
+
+      let mState = {
+        x: launcher.x * AU_METERS,
+        y: launcher.y * AU_METERS,
+        vx: launcher.vx || 0,
+        vy: launcher.vy || 0
+      };
+
+      let tState = {
+        x: target.x * AU_METERS,
+        y: target.y * AU_METERS,
+        vx: target.vx || 0,
+        vy: target.vy || 0
+      };
+
+      const points = [{ x: launcher.x, y: launcher.y, t: 0 }];
+      let t = 0;
+
+      for (let step = 0; step < maxSteps; step++) {
+        // Advance target along ballistic gravity trajectory
+        tState = rk4Step(tState, dt, (xM, yM) => {
+          const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
+          return { ax: g.ax, ay: g.ay };
+        });
+
+        // Advance guided missile with Augmented Proportional Navigation + gravity compensation
+        mState = rk4Step(mState, dt, (xM, yM, vxM, vyM) => {
+          const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
+          const rx = tState.x - xM;
+          const ry = tState.y - yM;
+          const rDist = Math.max(1e5, Math.hypot(rx, ry));
+          const ux = rx / rDist;
+          const uy = ry / rDist;
+
+          const rvx = tState.vx - vxM;
+          const rvy = tState.vy - vyM;
+          const vClosing = -(rvx * ux + rvy * uy);
+          const tGo = Math.max(dt, rDist / Math.max(500, vClosing + 2000));
+
+          const cmdX = rx / (tGo * tGo) + (2.5 * rvx) / tGo - 0.35 * g.ax;
+          const cmdY = ry / (tGo * tGo) + (2.5 * rvy) / tGo - 0.35 * g.ay;
+          const cmdMag = Math.max(1e-6, Math.hypot(cmdX, cmdY));
+          // Launcher's active directional thrust contributes initial boost & terminal kinematic energy
+          const launcherThrust = getShipThrustVector(launcher);
+          const launcherAccelBoost = (launcherThrust.ax * ux + launcherThrust.ay * uy) * 0.5;
+          const effectiveMissileAccel = Math.max(80, SPECS.missileThrustAccel + launcherAccelBoost);
+
+          const thrustX = (cmdX / cmdMag) * effectiveMissileAccel;
+          const thrustY = (cmdY / cmdMag) * effectiveMissileAccel;
+
+          return {
+            ax: thrustX + g.ax,
+            ay: thrustY + g.ay
+          };
+        });
+
+        t += dt;
+        const xAU = mState.x / AU_METERS;
+        const yAU = mState.y / AU_METERS;
+
+        if (step % 3 === 0) {
+          points.push({ x: xAU, y: yAU, t });
+        }
+        // Check planetary / stellar / event-horizon occlusion
+        for (const b of state.bodies) {
+          const distBodyAU = Math.hypot(xAU - b.x, yAU - b.y);
+          const physicalCaptureAU = (b.radiusKm * 1000 * 8) / AU_METERS;
+          const captureAU = b.isBlackHole ? 0.22 : Math.max(0.08, physicalCaptureAU);
+          if (distBodyAU < captureAU) {
+            points.push({ x: xAU, y: yAU, t });
+            return {
+              outcome: 'occluded',
+              hit: false,
+              timeSec: t,
+              impactSpeed: Math.hypot(mState.vx, mState.vy),
+              points
+            };
+          }
+        }
+
+        // Check intercept
+        const distTargetM = Math.hypot(tState.x - mState.x, tState.y - mState.y);
+        if (distTargetM <= hitRadiusM) {
+          points.push({ x: tState.x / AU_METERS, y: tState.y / AU_METERS, t });
+          return {
+            outcome: 'hit',
+            hit: true,
+            timeSec: t,
+            impactSpeed: Math.hypot(mState.vx - tState.vx, mState.vy - tState.vy),
+            points
+          };
+        }
+
+        // Out-of-bounds escape check
+        if (Math.abs(xAU) > HALF_SECTOR * 1.45 || Math.abs(yAU) > HALF_SECTOR * 1.45) {
+          return {
+            outcome: 'miss',
+            hit: false,
+            timeSec: t,
+            impactSpeed: Math.hypot(mState.vx, mState.vy),
+            points
+          };
+        }
+      }
+
+      return {
+        outcome: 'exhausted',
+        hit: false,
+        timeSec: maxTimeSec,
+        impactSpeed: Math.hypot(mState.vx, mState.vy),
+        points
+      };
+    }
+
+    function computeSimultaneousEngagement(alpha, bravo) {
+      const aToB = simulateGuidedMissile(alpha, bravo, state.dominance.maxEnduranceSec);
+      const bToA = simulateGuidedMissile(bravo, alpha, state.dominance.maxEnduranceSec);
+
+      let winner = 'none';
+      let tStar = null;
+      let deltaT = 0;
+
+      if (aToB.hit && bToA.hit) {
+        deltaT = bToA.timeSec - aToB.timeSec;
+        if (Math.abs(deltaT) <= 120) {
+          winner = 'tie';
+          tStar = Math.min(aToB.timeSec, bToA.timeSec);
+        } else if (aToB.timeSec < bToA.timeSec) {
+          winner = 'alpha';
+          tStar = aToB.timeSec;
+        } else {
+          winner = 'bravo';
+          tStar = bToA.timeSec;
+        }
+      } else if (aToB.hit) {
+        winner = 'alpha';
+        tStar = aToB.timeSec;
+      } else if (bToA.hit) {
+        winner = 'bravo';
+        tStar = bToA.timeSec;
+      }
+
+      const clipPathAtTime = (pts, maxT) => {
+        if (!maxT) return pts;
+        const clipped = [];
+        for (const p of pts) {
+          if (p.t <= maxT) clipped.push(p);
+          else break;
+        }
+        return clipped.length ? clipped : pts.slice(0, 2);
+      };
+
+      const aActive = winner !== 'none' ? clipPathAtTime(aToB.points, tStar) : aToB.points;
+      const bActive = winner !== 'none' ? clipPathAtTime(bToA.points, tStar) : bToA.points;
+
+      return {
+        aToB,
+        bToA,
+        winner,
+        tStar,
+        deltaT,
+        aActive,
+        bActive,
+        impactPoint: winner === 'alpha' ? aActive[aActive.length - 1] : winner === 'bravo' ? bActive[bActive.length - 1] : null
+      };
+    }
+
+    function computeWarpedRangeEnvelope(ship, durationSec) {
+      const rays = 64;
+      const dt = Math.max(25, durationSec / 40);
+      const steps = Math.ceil(durationSec / dt);
+      const polygon = [];
+      const shipThrust = getShipThrustVector(ship);
+
+      for (let i = 0; i < rays; i++) {
+        const theta = (i / rays) * Math.PI * 2;
+        const dirX = Math.cos(theta);
+        const dirY = Math.sin(theta);
+        const alignedBoost = (shipThrust.ax * dirX + shipThrust.ay * dirY) * 0.5;
+        const totalAccel = Math.max(60, SPECS.missileThrustAccel + alignedBoost);
+
+        let st = {
+          x: ship.x * AU_METERS,
+          y: ship.y * AU_METERS,
+          vx: ship.vx,
+          vy: ship.vy
+        };
+
+        for (let s = 0; s < steps; s++) {
+          st = rk4Step(st, dt, (xM, yM) => {
+            const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
+            return {
+              ax: dirX * totalAccel + g.ax,
+              ay: dirY * totalAccel + g.ay
+            };
+          });
+        }
+
+        polygon.push({
+          x: st.x / AU_METERS,
+          y: st.y / AU_METERS
+        });
+      }
+
+      return polygon;
+    }
+
+    function computePredictiveTrajectory(ship) {
+      if (!state.horizons.length) return { arc: [], markers: [] };
+      const sortedHorizons = [...state.horizons].sort((a, b) => a - b);
+      const maxHorizon = sortedHorizons[sortedHorizons.length - 1];
+      const subSteps = Math.min(360, Math.max(80, Math.ceil(maxHorizon / 240)));
+      const dt = maxHorizon / subSteps;
+
+      const shipThrust = getShipThrustVector(ship);
+      const thrustDirX = Math.cos(shipThrust.ang);
+      const thrustDirY = Math.sin(shipThrust.ang);
+      const activeShipAccel = shipThrust.mag;
+
+      let st = {
+        x: ship.x * AU_METERS,
+        y: ship.y * AU_METERS,
+        vx: ship.vx,
+        vy: ship.vy
+      };
+
+      const arc = [{ x: ship.x, y: ship.y }];
+      const markers = [];
+      let nextIdx = 0;
+
+      for (let s = 1; s <= subSteps; s++) {
+        st = rk4Step(st, dt, (xM, yM) => {
+          const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
+          return {
+            ax: g.ax + thrustDirX * activeShipAccel,
+            ay: g.ay + thrustDirY * activeShipAccel
+          };
+        });
+
+        const tNow = s * dt;
+        const xAU = st.x / AU_METERS;
+        const yAU = st.y / AU_METERS;
+        if (s % 2 === 0 || s === subSteps) {
+          arc.push({ x: xAU, y: yAU });
+        }
+
+        while (nextIdx < sortedHorizons.length && tNow >= sortedHorizons[nextIdx] - dt * 0.5) {
+          const hSec = sortedHorizons[nextIdx];
+          const bubbleRadiusAU = (0.5 * Math.max(1.5, activeShipAccel) * Math.min(hSec, 7200) * Math.min(hSec, 7200)) / AU_METERS;
+          markers.push({
+            horizonSec: hSec,
+            label: formatHorizonLabel(hSec),
+            x: xAU,
+            y: yAU,
+            bubbleRadiusAU: Math.min(1.6, bubbleRadiusAU)
+          });
+          nextIdx++;
+        }
+      }
+
+      return { arc, markers };
+    }
+
+    function computeCornerSalvos() {
+      const corners = [
+        { name: 'NW', x: -HALF_SECTOR, y: HALF_SECTOR },
+        { name: 'NE', x: HALF_SECTOR, y: HALF_SECTOR },
+        { name: 'SW', x: -HALF_SECTOR, y: -HALF_SECTOR },
+        { name: 'SE', x: HALF_SECTOR, y: -HALF_SECTOR }
+      ];
+
+      return corners.map((c, idx) => {
+        let target = state.ships.alpha;
+        let color = '#a855f7';
+
+        if (state.cornerTargetMode === 'bravo') {
+          target = state.ships.bravo;
+          color = '#fb923c';
+        } else if (state.cornerTargetMode === 'center') {
+          target = { x: 0, y: 0, vx: 0, vy: 0 };
+          color = '#c084fc';
+        } else if (state.cornerTargetMode === 'split') {
+          if (idx === 0 || idx === 2) {
+            target = state.ships.bravo;
+            color = '#fb923c';
+          } else {
+            target = state.ships.alpha;
+            color = '#22d3ee';
+          }
+        }
+
+        const sim = simulateGuidedMissile({ x: c.x, y: c.y, vx: 0, vy: 0 }, target, Math.max(43200, state.dominance.maxEnduranceSec));
+        return { corner: c.name, color, sim };
+      });
+    }
+
+    function computeDominanceGrid() {
+      const res = state.dominance.resolution;
+      const stepAU = SECTOR_AU / res;
+      const cells = [];
+      let counts = { alpha: 0, bravo: 0, tie: 0, inversion: 0, occlusion: 0, exhaustion: 0 };
+
+      for (let r = 0; r < res; r++) {
+        const y = HALF_SECTOR - (r + 0.5) * stepAU;
+        for (let c = 0; c < res; c++) {
+          const x = -HALF_SECTOR + (c + 0.5) * stepAU;
+          const probeA = state.dominance.probeShip === 'alpha'
+            ? { ...state.ships.alpha, x, y }
+            : state.ships.alpha;
+          const probeB = state.dominance.probeShip === 'bravo'
+            ? { ...state.ships.bravo, x, y }
+            : state.ships.bravo;
+
+          const duel = computeSimultaneousEngagement(probeA, probeB);
+          let regime = 'exhaustion';
+
+          if (duel.aToB.outcome === 'occluded' || duel.bToA.outcome === 'occluded') {
+            regime = 'occlusion';
+          } else if (duel.winner === 'tie') {
+            regime = 'tie';
+          } else if (duel.winner === 'alpha') {
+            regime = 'alpha';
+          } else if (duel.winner === 'bravo') {
+            regime = 'bravo';
+          }
+
+          counts[regime]++;
+          cells.push({ x, y, regime });
+        }
+      }
+
+      const total = cells.length || 1;
+      document.getElementById('statAlphaPct').textContent = `${((counts.alpha / total) * 100).toFixed(1)}%`;
+      document.getElementById('statBravoPct').textContent = `${((counts.bravo / total) * 100).toFixed(1)}%`;
+      document.getElementById('statTiePct').textContent = `${((counts.tie / total) * 100).toFixed(1)}%`;
+      document.getElementById('statPocketPct').textContent = `${((counts.inversion / total) * 100).toFixed(1)}%`;
+      document.getElementById('statOccludePct').textContent = `${((counts.occlusion / total) * 100).toFixed(1)}%`;
+      document.getElementById('statMissPct').textContent = `${((counts.exhaustion / total) * 100).toFixed(1)}%`;
+
+      return { stepAU, cells };
+    }
+
+    /**
+     * ============================================================================
+     * MASTER EVENT-DRIVEN RECALCULATION & UI TELEMETRY UPDATE
+     * ============================================================================
+     */
+    function recalculateAll() {
+      const alpha = state.ships.alpha;
+      const bravo = state.ships.bravo;
+
+      analysisCache.alphaStats = computeOrbitalEnergyState(alpha.x, alpha.y, alpha.vx, alpha.vy);
+      analysisCache.bravoStats = computeOrbitalEnergyState(bravo.x, bravo.y, bravo.vx, bravo.vy);
+
+      if (state.layers.advantageMap) {
+        analysisCache.advantageField = computeSpatialAdvantageField();
+      }
+
+      if (state.layers.dominanceMap) {
+        analysisCache.dominanceGrid = computeDominanceGrid();
+      }
+
+      analysisCache.engagement = computeSimultaneousEngagement(alpha, bravo);
+      analysisCache.alphaEnvelope = computeWarpedRangeEnvelope(alpha, state.envelopeWindowSec);
+      analysisCache.bravoEnvelope = computeWarpedRangeEnvelope(bravo, state.envelopeWindowSec);
+      analysisCache.alphaPredictions = computePredictiveTrajectory(alpha);
+      analysisCache.bravoPredictions = computePredictiveTrajectory(bravo);
+      analysisCache.cornerPaths = computeCornerSalvos();
+
+      updateSidebarTelemetry();
+      renderCanvas();
+    }
+
+    function updateSidebarTelemetry() {
+      const alpha = state.ships.alpha;
+      const bravo = state.ships.bravo;
+      const aSt = analysisCache.alphaStats;
+      const bSt = analysisCache.bravoStats;
+      const eng = analysisCache.engagement;
+
+      document.getElementById('alphaPosLabel').textContent = `(${alpha.x.toFixed(1)}, ${alpha.y.toFixed(1)})`;
+      document.getElementById('bravoPosLabel').textContent = `(${bravo.x.toFixed(1)}, ${bravo.y.toFixed(1)})`;
+
+      document.getElementById('alphaEnergy').textContent = formatEnergy(aSt.specificEnergy);
+      document.getElementById('alphaPot').textContent = formatEnergy(aSt.phi);
+      document.getElementById('alphaToF').textContent = eng.aToB.hit ? formatDuration(eng.aToB.timeSec) : eng.aToB.outcome.toUpperCase();
+      document.getElementById('alphaImpactV').textContent = eng.aToB.hit ? `${(eng.aToB.impactSpeed / 1000).toFixed(1)} km/s` : '--';
+
+      document.getElementById('bravoEnergy').textContent = formatEnergy(bSt.specificEnergy);
+      document.getElementById('bravoPot').textContent = formatEnergy(bSt.phi);
+      document.getElementById('bravoToF').textContent = eng.bToA.hit ? formatDuration(eng.bToA.timeSec) : eng.bToA.outcome.toUpperCase();
+      document.getElementById('bravoImpactV').textContent = eng.bToA.hit ? `${(eng.bToA.impactSpeed / 1000).toFixed(1)} km/s` : '--';
+
+      document.getElementById('alphaSpeedReadout').textContent = `${(aSt.speed / 1000).toFixed(2)} km/s`;
+      document.getElementById('alphaVescReadout').textContent = `${(aSt.vEsc / 1000).toFixed(2)} km/s`;
+      document.getElementById('bravoSpeedReadout').textContent = `${(bSt.speed / 1000).toFixed(2)} km/s`;
+      document.getElementById('bravoVescReadout').textContent = `${(bSt.vEsc / 1000).toFixed(2)} km/s`;
+
+      // Evaluate Opponent Advantage at Bravo's location using Opponent's Velocity & Acceleration
+      const oppAtBravo = evaluateOpponentAdvantageAtPoint(bravo.x, bravo.y);
+      const badge = document.getElementById('verdictBadge');
+      const summary = document.getElementById('verdictSummary');
+      const oppSpeedKmS = (bSt.speed / 1000).toFixed(1);
+      const oppAccelMS2 = (SPECS.shipThrustAccel * (bravo.throttle ?? 1.0)).toFixed(2);
+
+      if (oppAtBravo.score >= 0.16) {
+        badge.textContent = 'OPPONENT ADVANTAGE';
+        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40';
+        summary.innerHTML = `At Bravo's location, an opponent (${oppSpeedKmS} km/s, ${oppAccelMS2} m/s²) holds a <strong class="text-amber-300">${formatEnergy(oppAtBravo.deltaEnergy)}</strong> energy edge and its missile will hit <strong class="text-rose-300">${Math.abs(oppAtBravo.deltaTofSec / 60).toFixed(1)} min sooner</strong> than Alpha's will hit it.`;
+      } else if (oppAtBravo.score <= -0.16) {
+        badge.textContent = 'ALPHA ADVANTAGE';
+        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40';
+        summary.innerHTML = `Due to gravity-well height, velocity, and thrust, Ship Alpha's missile will hit <strong class="text-cyan-300">${Math.abs(oppAtBravo.deltaTofSec / 60).toFixed(1)} min sooner</strong> than the opposing ship (${oppSpeedKmS} km/s, ${oppAccelMS2} m/s²) at Bravo's sector will hit it.`;
+      } else {
+        badge.textContent = 'TACTICAL PARITY';
+        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        summary.textContent = `Red rose zones show all sector positions where an opposing ship (${oppSpeedKmS} km/s, ${oppAccelMS2} m/s²) gains first-strike or orbital energy superiority over Ship Alpha.`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CANVAS RENDERING ENGINE (STATIC SNAPSHOT)
+     * ============================================================================
+     */
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(canvasWidth * dpr);
+      canvas.height = Math.floor(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderCanvas();
+    }
+
+    function renderCanvas() {
+      if (!canvasWidth || !canvasHeight) return;
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      drawGravitationalWellShading();
+
+      if (state.layers.advantageMap && analysisCache.advantageField) {
+        drawSpatialAdvantageField(analysisCache.advantageField);
+      }
+
+      if (state.layers.dominanceMap && analysisCache.dominanceGrid) {
+        drawDominanceGrid(analysisCache.dominanceGrid);
+      }
+
+      if (state.layers.fieldGrid) {
+        drawDistortedGravityGrid();
+      } else {
+        drawFlatCoordinateGrid();
+      }
+
+      drawSectorBoundary();
+
+      if (state.layers.envelopes) {
+        drawWarpedEnvelope(analysisCache.alphaEnvelope, 'rgba(34, 211, 238, 0.08)', 'rgba(34, 211, 238, 0.55)');
+        if (state.layers.showBravo) {
+          drawWarpedEnvelope(analysisCache.bravoEnvelope, 'rgba(251, 146, 60, 0.07)', 'rgba(251, 146, 60, 0.5)');
+        }
+      }
+
+      if (state.layers.predictive) {
+        drawPredictiveGraph(state.ships.alpha, analysisCache.alphaPredictions, '#22d3ee');
+        if (state.layers.showBravo) {
+          drawPredictiveGraph(state.ships.bravo, analysisCache.bravoPredictions, '#fb923c');
+        }
+      }
+
+      if (state.layers.cornerMissiles) {
+        drawCornerSalvos(analysisCache.cornerPaths);
+      }
+
+      if (state.layers.shipMissiles && state.layers.showBravo && analysisCache.engagement) {
+        drawShipDuel(analysisCache.engagement);
+      }
+
+      drawCelestialBodies();
+      drawShip(state.ships.alpha);
+      if (state.layers.showBravo) {
+        drawShip(state.ships.bravo);
+      }
+
+      if (state.placingMode) {
+        drawPlacementGhost();
+      }
+    }
+
+    function drawGravitationalWellShading() {
+      if (!state.bodies.length) return;
+      ctx.save();
+      for (const b of state.bodies) {
+        const s = auToScreen(b.x, b.y);
+        const massScale = Math.max(1.0, (Math.log10(Math.max(1e20, b.mass)) - 22) * 0.85);
+        const radiusPx = Math.max(55, getBasePixelsPerAU() * state.zoom * 1.8 * massScale);
+        const grad = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, radiusPx);
+        if (b.isBlackHole) {
+          grad.addColorStop(0, 'rgba(217, 70, 239, 0.34)');
+          grad.addColorStop(0.45, 'rgba(126, 34, 206, 0.12)');
+          grad.addColorStop(1, 'rgba(6, 10, 16, 0)');
+        } else if (b.isStar) {
+          grad.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
+          grad.addColorStop(0.5, 'rgba(249, 115, 22, 0.08)');
+          grad.addColorStop(1, 'rgba(6, 10, 16, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(99, 102, 241, 0.22)');
+          grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.06)');
+          grad.addColorStop(1, 'rgba(6, 10, 16, 0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, radiusPx, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSpatialAdvantageField(field) {
+      const { cols, rows, cellAU, grid } = field;
+      ctx.save();
+
+      for (let r = 0; r < rows; r++) {
+        const yAU = HALF_SECTOR - (r + 0.5) * cellAU;
+        for (let c = 0; c < cols; c++) {
+          const score = grid[r * cols + c];
+          if (Math.abs(score) < 0.08) continue;
+
+          const xAU = -HALF_SECTOR + (c + 0.5) * cellAU;
+          const tl = auToScreen(xAU - cellAU * 0.5, yAU + cellAU * 0.5);
+          const br = auToScreen(xAU + cellAU * 0.5, yAU - cellAU * 0.5);
+          const intensity = Math.min(1, (Math.abs(score) - 0.08) / 0.72);
+
+          if (score > 0) {
+            ctx.fillStyle = `rgba(244, 63, 94, ${(0.08 + intensity * 0.28).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(34, 211, 238, ${(0.05 + intensity * 0.16).toFixed(3)})`;
+          }
+          ctx.fillRect(tl.x, tl.y, br.x - tl.x + 0.6, br.y - tl.y + 0.6);
+        }
+      }
+
+      // Draw crisp iso-contour boundary at score = +0.16 (Opposing Stationary Ship Advantage threshold)
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      const thresh = 0.16;
+
+      for (let r = 0; r < rows - 1; r++) {
+        for (let c = 0; c < cols - 1; c++) {
+          const v00 = grid[r * cols + c];
+          const v10 = grid[r * cols + c + 1];
+          const v01 = grid[(r + 1) * cols + c];
+
+          const x0 = -HALF_SECTOR + (c + 0.5) * cellAU;
+          const y0 = HALF_SECTOR - (r + 0.5) * cellAU;
+
+          if ((v00 >= thresh) !== (v10 >= thresh)) {
+            const p1 = auToScreen(x0 + cellAU * 0.5, y0 - cellAU * 0.5);
+            const p2 = auToScreen(x0 + cellAU * 0.5, y0 + cellAU * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+
+          if ((v00 >= thresh) !== (v01 >= thresh)) {
+            const p1 = auToScreen(x0 - cellAU * 0.5, y0 - cellAU * 0.5);
+            const p2 = auToScreen(x0 + cellAU * 0.5, y0 - cellAU * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawDominanceGrid(dom) {
+      const { stepAU, cells } = dom;
+      const colorMap = {
+        alpha: 'rgba(34, 211, 238, 0.22)',
+        bravo: 'rgba(251, 146, 60, 0.22)',
+        tie: 'rgba(217, 70, 239, 0.45)',
+        inversion: 'rgba(52, 211, 153, 0.42)',
+        occlusion: 'rgba(244, 63, 94, 0.38)',
+        exhaustion: 'rgba(15, 23, 42, 0.35)'
+      };
+      ctx.save();
+      for (const cell of cells) {
+        const tl = auToScreen(cell.x - stepAU * 0.5, cell.y + stepAU * 0.5);
+        const br = auToScreen(cell.x + stepAU * 0.5, cell.y - stepAU * 0.5);
+        ctx.fillStyle = colorMap[cell.regime] || 'transparent';
+        ctx.fillRect(tl.x, tl.y, br.x - tl.x + 0.5, br.y - tl.y + 0.5);
+      }
+      ctx.restore();
+    }
+
+    function drawDistortedGravityGrid() {
+      const steps = 20;
+      const stepAU = SECTOR_AU / steps;
+      const warpFactor = state.bodies.length ? 0.65 : 0;
+
+      const warpPoint = (xAU, yAU) => {
+        if (!state.bodies.length) return auToScreen(xAU, yAU);
+        let dxTot = 0;
+        let dyTot = 0;
+        for (const b of state.bodies) {
+          const dx = b.x - xAU;
+          const dy = b.y - yAU;
+          const dist = Math.hypot(dx, dy);
+          const massWeight = Math.max(0.2, (Math.log10(Math.max(1e20, b.mass)) - 20.0) / 5.0);
+          const pull = (warpFactor * massWeight * Math.max(0.4, state.gravExponent / 2.5)) / (dist * dist + 4.5);
+          dxTot += dx * Math.min(0.45, pull);
+          dyTot += dy * Math.min(0.45, pull);
+        }
+        return auToScreen(xAU + dxTot, yAU + dyTot);
+      };
+
+      ctx.save();
+      for (let i = 0; i <= steps; i++) {
+        const coord = -HALF_SECTOR + i * stepAU;
+        const isMajor = Math.abs(coord % 10) < 1e-4;
+        ctx.strokeStyle = isMajor ? 'rgba(99, 102, 241, 0.28)' : 'rgba(30, 45, 72, 0.36)';
+        ctx.lineWidth = isMajor ? 1.15 : 0.8;
+
+        ctx.beginPath();
+        for (let j = 0; j <= steps * 2; j++) {
+          const y = -HALF_SECTOR + (j / (steps * 2)) * SECTOR_AU;
+          const p = warpPoint(coord, y);
+          if (j === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (let j = 0; j <= steps * 2; j++) {
+          const x = -HALF_SECTOR + (j / (steps * 2)) * SECTOR_AU;
+          const p = warpPoint(x, coord);
+          if (j === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFlatCoordinateGrid() {
+      ctx.save();
+      ctx.lineWidth = 1;
+      for (let g = -HALF_SECTOR; g <= HALF_SECTOR + 1e-6; g += 4.0) {
+        const isAxis = Math.abs(g) < 1e-6;
+        ctx.strokeStyle = isAxis ? 'rgba(56, 189, 248, 0.24)' : 'rgba(30, 45, 72, 0.45)';
+
+        const vTop = auToScreen(g, HALF_SECTOR);
+        const vBot = auToScreen(g, -HALF_SECTOR);
+        ctx.beginPath();
+        ctx.moveTo(vTop.x, vTop.y);
+        ctx.lineTo(vBot.x, vBot.y);
+        ctx.stroke();
+
+        const hLeft = auToScreen(-HALF_SECTOR, g);
+        const hRight = auToScreen(HALF_SECTOR, g);
+        ctx.beginPath();
+        ctx.moveTo(hLeft.x, hLeft.y);
+        ctx.lineTo(hRight.x, hRight.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSectorBoundary() {
+      const tl = auToScreen(-HALF_SECTOR, HALF_SECTOR);
+      const br = auToScreen(HALF_SECTOR, -HALF_SECTOR);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+
+      // Draw subtle planetary orbital distance reference rings (1 AU Earth, 5.2 AU Jupiter, 9.5 AU Saturn, 30 AU Neptune)
+      const origin = auToScreen(0, 0);
+      const pxPerAU = getBasePixelsPerAU() * state.zoom;
+      const orbitRefs = [
+        { r: 1.0, label: '1 AU' },
+        { r: 5.2, label: '5.2 AU' },
+        { r: 9.5, label: '9.5 AU' },
+        { r: 30.1, label: '30 AU (NEPTUNE)' }
+      ];
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.38)';
+      for (const ref of orbitRefs) {
+        const rPx = ref.r * pxPerAU;
+        if (rPx > 28 && rPx < Math.max(canvasWidth, canvasHeight) * 1.4) {
+          ctx.beginPath();
+          ctx.arc(origin.x, origin.y, rPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillText(ref.label, origin.x + rPx + 4, origin.y - 3);
+        }
+      }
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('SOLAR SYSTEM SECTOR: 80.0 × 80.0 AU', tl.x + 6, tl.y - 6);
+      ctx.restore();
+    }
+
+    function drawWarpedEnvelope(polygon, fillStyle, strokeStyle) {
+      if (!polygon || polygon.length < 3) return;
+      ctx.save();
+      ctx.beginPath();
+      polygon.forEach((pt, i) => {
+        const s = auToScreen(pt.x, pt.y);
+        if (i === 0) ctx.moveTo(s.x, s.y);
+        else ctx.lineTo(s.x, s.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPredictiveGraph(ship, pred, color) {
+      if (!pred || !pred.arc || pred.arc.length < 2) return;
+      ctx.save();
+
+      ctx.beginPath();
+      pred.arc.forEach((pt, idx) => {
+        const s = auToScreen(pt.x, pt.y);
+        if (idx === 0) ctx.moveTo(s.x, s.y);
+        else ctx.lineTo(s.x, s.y);
+      });
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+
+      const scale = getBasePixelsPerAU() * state.zoom;
+      for (const m of pred.markers) {
+        const s = auToScreen(m.x, m.y);
+        const rPx = Math.max(5, m.bubbleRadiusAU * scale);
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, rPx, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillText(m.label, s.x + 6, s.y - 4);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCornerSalvos(salvos) {
+      if (!salvos) return;
+      ctx.save();
+      for (const item of salvos) {
+        const pts = item.sim.points;
+        if (!pts || pts.length < 2) continue;
+
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const s = auToScreen(p.x, p.y);
+          if (idx === 0) ctx.moveTo(s.x, s.y);
+          else ctx.lineTo(s.x, s.y);
+        });
+        ctx.strokeStyle = item.color;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+
+        const origin = auToScreen(pts[0].x, pts[0].y);
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = '#c084fc';
+        ctx.fillRect(origin.x - 4, origin.y - 4, 8, 8);
+      }
+      ctx.restore();
+    }
+
+    function drawShipDuel(eng) {
+      ctx.save();
+
+      const drawTrack = (pts, color, isWinner) => {
+        if (!pts || pts.length < 2) return;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const s = auToScreen(p.x, p.y);
+          if (i === 0) ctx.moveTo(s.x, s.y);
+          else ctx.lineTo(s.x, s.y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isWinner ? 2.6 : 1.6;
+        ctx.globalAlpha = isWinner ? 0.95 : 0.55;
+        ctx.setLineDash(isWinner ? [] : [4, 4]);
+        ctx.stroke();
+      };
+
+      drawTrack(eng.aActive, '#22d3ee', eng.winner === 'alpha' || eng.winner === 'tie');
+      drawTrack(eng.bActive, '#fb923c', eng.winner === 'bravo' || eng.winner === 'tie');
+
+      if (eng.impactPoint) {
+        const imp = auToScreen(eng.impactPoint.x, eng.impactPoint.y);
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#fb7185';
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(imp.x, imp.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fecdd3';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(`t* ${formatDuration(eng.tStar)}`, imp.x + 12, imp.y + 3);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCelestialBodies() {
+      ctx.save();
+      for (const b of state.bodies) {
+        const s = auToScreen(b.x, b.y);
+
+        const glow = ctx.createRadialGradient(s.x, s.y, b.drawRadius * 0.4, s.x, s.y, b.drawRadius * 2.6);
+        glow.addColorStop(0, b.glow);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, b.drawRadius * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (b.hasRings) {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(-0.35);
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, b.drawRadius * 2.05, b.drawRadius * 0.65, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (b.isBlackHole) {
+          // Accretion disk & relativistic photon ring
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(-0.28);
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.85)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, b.drawRadius * 2.3, b.drawRadius * 0.72, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#030306';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, b.drawRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#f0abfc';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, b.drawRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = b.isBlackHole ? '#f5d0fe' : '#e2e8f0';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.name.toUpperCase(), s.x, s.y + b.drawRadius + 13);
+      }
+      ctx.restore();
+    }
+
+    function drawShip(ship) {
+      const s = auToScreen(ship.x, ship.y);
+      ctx.save();
+
+      // 1. Draw directional thrust arrow & draggable heading handle
+      const handle = getThrustHandleScreenPos(ship);
+      const throttle = ship.throttle ?? 1.0;
+      const arrowColor = throttle > 0 ? '#facc15' : '#64748b';
+
+      ctx.save();
+      ctx.strokeStyle = arrowColor;
+      ctx.lineWidth = throttle > 0 ? 2.4 : 1.5;
+      if (throttle === 0) ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(handle.sx, handle.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Filled directional arrowhead at tip
+      const canvasAng = Math.atan2(handle.sy - s.y, handle.sx - s.x);
+      const headLen = 10;
+      ctx.fillStyle = arrowColor;
+      ctx.beginPath();
+      ctx.moveTo(handle.sx, handle.sy);
+      ctx.lineTo(
+        handle.sx - headLen * Math.cos(canvasAng - Math.PI / 6),
+        handle.sy - headLen * Math.sin(canvasAng - Math.PI / 6)
+      );
+      ctx.lineTo(
+        handle.sx - headLen * Math.cos(canvasAng + Math.PI / 6),
+        handle.sy - headLen * Math.sin(canvasAng + Math.PI / 6)
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      // Interactive drag ring around arrowhead
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(handle.sx, handle.sy, 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Angle readout tag next to thrust arrow tip
+      const deg = ((Math.round((ship.thrustAngleRad ?? 0) * 180 / Math.PI) % 360) + 360) % 360;
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`THR ${deg}°`, handle.sx, handle.sy - 10);
+      ctx.restore();
+
+      // 2. Draw instantaneous velocity vector arrow
+      const vMag = Math.hypot(ship.vx, ship.vy);
+      if (vMag > 100) {
+        const vecLenPx = Math.min(70, Math.max(18, (vMag / 1000) * 1.6));
+        const angle = Math.atan2(-ship.vy, ship.vx);
+        const ex = s.x + Math.cos(angle) * vecLenPx;
+        const ey = s.y + Math.sin(angle) * vecLenPx;
+
+        ctx.strokeStyle = ship.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.fillStyle = ship.color;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Outer tactical reticle
+      ctx.strokeStyle = ship.color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 12, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Core hull marker
+      ctx.fillStyle = ship.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`SHIP ${ship.name.toUpperCase()}`, s.x + 15, s.y - 4);
+      ctx.fillStyle = ship.color;
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      const throttlePct = Math.round(throttle * 100);
+      ctx.fillText(`${(vMag / 1000).toFixed(1)} km/s • ${throttlePct}% THR`, s.x + 15, s.y + 8);
+
+      ctx.restore();
+    }
+
+    function drawPlacementGhost() {
+      const s = auToScreen(state.hoverPosAU.x, state.hoverPosAU.y);
+      ctx.save();
+      ctx.strokeStyle = '#818cf8';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * INTERACTION, HIT-TESTING & EVENT LISTENERS
+     * ============================================================================
+     */
+    function hitTestEntities(sx, sy) {
+      // Check draggable thrust heading arrow tips first so they are easy to grab
+      const alphaHandle = getThrustHandleScreenPos(state.ships.alpha);
+      if (Math.hypot(sx - alphaHandle.sx, sy - alphaHandle.sy) <= 13) {
+        return { kind: 'thrustHandle', id: 'alpha' };
+      }
+
+      if (state.layers.showBravo) {
+        const bravoHandle = getThrustHandleScreenPos(state.ships.bravo);
+        if (Math.hypot(sx - bravoHandle.sx, sy - bravoHandle.sy) <= 13) {
+          return { kind: 'thrustHandle', id: 'bravo' };
+        }
+      }
+
+      const alphaS = auToScreen(state.ships.alpha.x, state.ships.alpha.y);
+      if (Math.hypot(sx - alphaS.x, sy - alphaS.y) <= 18) {
+        return { kind: 'ship', id: 'alpha' };
+      }
+
+      if (state.layers.showBravo) {
+        const bravoS = auToScreen(state.ships.bravo.x, state.ships.bravo.y);
+        if (Math.hypot(sx - bravoS.x, sy - bravoS.y) <= 18) {
+          return { kind: 'ship', id: 'bravo' };
+        }
+      }
+
+      for (let i = state.bodies.length - 1; i >= 0; i--) {
+        const b = state.bodies[i];
+        const bS = auToScreen(b.x, b.y);
+        if (Math.hypot(sx - bS.x, sy - bS.y) <= Math.max(16, b.drawRadius + 6)) {
+          return { kind: 'body', id: b.id };
+        }
+      }
+
+      return null;
+    }
+
+    function handlePointerDown(e) {
+      const { sx, sy } = getPointerCanvasCoords(e);
+      const posAU = screenToAU(sx, sy);
+
+      if (state.placingMode) {
+        const clampedX = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.x));
+        const clampedY = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.y));
+
+        if (state.placingMode.kind === 'ship') {
+          state.ships[state.placingMode.shipId].x = clampedX;
+          state.ships[state.placingMode.shipId].y = clampedY;
+          if (state.placingMode.shipId === 'bravo') {
+            state.layers.showBravo = true;
+            syncToggleBadge('toggleBravoTest', 'badgeBravoTest', true, 'orange');
+          }
+        } else if (state.placingMode.kind === 'body') {
+          const preset = CELESTIAL_PRESETS[state.placingMode.presetKey];
+          if (preset) {
+            state.bodies.push({
+              id: `body-${state.nextBodyId++}`,
+              ...preset,
+              x: clampedX,
+              y: clampedY
+            });
+            renderBodiesList();
+          }
+        }
+        exitPlacementMode();
+        recalculateAll();
+        return;
+      }
+
+      const hit = hitTestEntities(sx, sy);
+      if (hit) {
+        state.draggingEntity = hit;
+        canvas.classList.add('canvas-grabbing');
+        return;
+      }
+
+      if (state.layers.dominanceMap && state.dominance.snapOnClick) {
+        const targetShip = state.ships[state.dominance.probeShip];
+        targetShip.x = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.x));
+        targetShip.y = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.y));
+        recalculateAll();
+        return;
+      }
+
+      state.draggingEntity = { kind: 'pan', lastSx: sx, lastSy: sy };
+      canvas.classList.add('canvas-grabbing');
+    }
+
+    function handlePointerMove(e) {
+      const { sx, sy } = getPointerCanvasCoords(e);
+      const posAU = screenToAU(sx, sy);
+      state.hoverPosAU = posAU;
+
+      document.getElementById('hudCoords').textContent = `${posAU.x >= 0 ? '+' : ''}${posAU.x.toFixed(3)}, ${posAU.y >= 0 ? '+' : ''}${posAU.y.toFixed(3)} AU`;
+      const field = evaluateGravityField(posAU.x, posAU.y);
+      document.getElementById('hudPotential').textContent = formatEnergy(field.phi);
+
+      const probe = evaluateOpponentAdvantageAtPoint(posAU.x, posAU.y);
+      const dEEl = document.getElementById('hudDeltaEnergy');
+      const dTEl = document.getElementById('hudDeltaTof');
+      const statusEl = document.getElementById('hudAdvStatus');
+
+      dEEl.textContent = `${probe.deltaEnergy >= 0 ? '+' : ''}${formatEnergy(probe.deltaEnergy)}`;
+      const dTMin = probe.deltaTofSec / 60;
+      dTEl.textContent = `${dTMin >= 0 ? '+' : ''}${dTMin.toFixed(1)}m`;
+      statusEl.textContent = probe.status;
+
+      if (probe.score >= 0.16) {
+        statusEl.className = 'px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40 font-bold text-[10px]';
+      } else if (probe.score <= -0.16) {
+        statusEl.className = 'px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold text-[10px]';
+      } else {
+        statusEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
+      }
+
+      if (state.placingMode) {
+        renderCanvas();
+        return;
+      }
+
+      if (!state.draggingEntity) {
+        const hit = hitTestEntities(sx, sy);
+        canvas.style.cursor = hit ? 'grab' : (state.layers.dominanceMap && state.dominance.snapOnClick ? 'crosshair' : 'default');
+        return;
+      }
+
+      const scale = getBasePixelsPerAU() * state.zoom;
+      if (state.draggingEntity.kind === 'pan') {
+        const dxPx = sx - state.draggingEntity.lastSx;
+        const dyPx = sy - state.draggingEntity.lastSy;
+        state.panX -= dxPx / scale;
+        state.panY += dyPx / scale;
+        state.draggingEntity.lastSx = sx;
+        state.draggingEntity.lastSy = sy;
+        renderCanvas();
+        return;
+      }
+
+      const clampedX = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.x));
+      const clampedY = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.y));
+
+      if (state.draggingEntity.kind === 'thrustHandle') {
+        const ship = state.ships[state.draggingEntity.id];
+        const originS = auToScreen(ship.x, ship.y);
+        ship.thrustAngleRad = Math.atan2(-(sy - originS.y), sx - originS.x);
+        syncVelocityInputs();
+      } else if (state.draggingEntity.kind === 'ship') {
+        state.ships[state.draggingEntity.id].x = clampedX;
+        state.ships[state.draggingEntity.id].y = clampedY;
+      } else if (state.draggingEntity.kind === 'body') {
+        const body = state.bodies.find(b => b.id === state.draggingEntity.id);
+        if (body) {
+          body.x = clampedX;
+          body.y = clampedY;
+          renderBodiesList();
+        }
+      }
+
+      recalculateAll();
+    }
+
+    function handlePointerUp() {
+      state.draggingEntity = null;
+      canvas.classList.remove('canvas-grabbing');
+    }
+
+    function handleWheel(e) {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.16 : 0.86;
+      state.zoom = Math.max(0.35, Math.min(60.0, state.zoom * zoomFactor));
+      renderCanvas();
+    }
+
+    function enterPlacementMode(modeObj, bannerLabel) {
+      state.placingMode = modeObj;
+      document.getElementById('placementText').textContent = bannerLabel;
+      document.getElementById('placementBanner').classList.remove('hidden');
+      canvas.classList.add('canvas-crosshair');
+    }
+
+    function exitPlacementMode() {
+      state.placingMode = null;
+      document.getElementById('placementBanner').classList.add('hidden');
+      canvas.classList.remove('canvas-crosshair');
+      renderCanvas();
+    }
+
+    function renderBodiesList() {
+      const container = document.getElementById('bodiesList');
+      document.getElementById('bodyCount').textContent = state.bodies.length;
+      if (!state.bodies.length) {
+        container.innerHTML = '<div class="text-[10px] font-mono text-slate-500 italic py-1">No celestial masses in sector (Flat space).</div>';
+        return;
+      }
+
+      container.innerHTML = state.bodies.map(b => `
+        <div class="flex items-center justify-between bg-slate-900/90 border border-slateborder rounded-lg px-2.5 py-1.5 font-mono text-[10px]">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${b.color}"></span>
+            <span class="text-slate-200 font-semibold">${b.name}</span>
+            <span class="text-slate-400">(${b.x.toFixed(1)}, ${b.y.toFixed(1)})</span>
+          </div>
+          <button data-remove-body="${b.id}" class="text-rose-400 hover:text-rose-300 px-1.5 py-0.5 rounded bg-rose-950/50">DEL</button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-remove-body]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-remove-body');
+          state.bodies = state.bodies.filter(b => b.id !== id);
+          renderBodiesList();
+          recalculateAll();
+        });
+      });
+    }
+
+    function syncToggleBadge(btnId, badgeId, isOn, color) {
+      const btn = document.getElementById(btnId);
+      const badge = document.getElementById(badgeId);
+      if (!btn || !badge) return;
+
+      const palettes = {
+        rose: ['bg-rose-500/15 border-rose-400/50 text-rose-200', 'bg-rose-400 text-slate-950'],
+        orange: ['bg-orange-500/15 border-orange-400/50 text-orange-200', 'bg-orange-400 text-slate-950'],
+        cyan: ['bg-cyan-500/15 border-cyan-400/50 text-cyan-200', 'bg-cyan-400 text-slate-950'],
+        indigo: ['bg-indigo-500/15 border-indigo-400/50 text-indigo-200', 'bg-indigo-400 text-slate-950'],
+        emerald: ['bg-emerald-500/15 border-emerald-400/50 text-emerald-200', 'bg-emerald-400 text-slate-950'],
+        purple: ['bg-purple-500/15 border-purple-400/50 text-purple-200', 'bg-purple-400 text-slate-950']
+      };
+
+      if (isOn) {
+        btn.className = `flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition ${palettes[color][0]}`;
+        badge.className = `px-1.5 py-0.2 rounded font-bold text-[9px] ${palettes[color][1]}`;
+        badge.textContent = 'ON';
+      } else {
+        btn.className = 'flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-[11px] transition bg-slate-900/70 border-slateborder text-slate-400';
+        badge.className = 'px-1.5 py-0.2 rounded font-bold text-[9px] bg-slate-800 text-slate-400';
+        badge.textContent = 'OFF';
+      }
+    }
+
+    function syncVelocityInputs() {
+      document.getElementById('alphaVx').value = Math.round(state.ships.alpha.vx / 1000);
+      document.getElementById('alphaVy').value = Math.round(state.ships.alpha.vy / 1000);
+      document.getElementById('bravoVx').value = Math.round(state.ships.bravo.vx / 1000);
+      document.getElementById('bravoVy').value = Math.round(state.ships.bravo.vy / 1000);
+
+      const aThr = state.ships.alpha.throttle ?? 1.0;
+      const bThr = state.ships.bravo.throttle ?? 1.0;
+      document.getElementById('alphaThrottleSlider').value = aThr;
+      document.getElementById('alphaThrottleLabel').textContent = `${Math.round(aThr * 100)}% (${(SPECS.shipThrustAccel * aThr).toFixed(2)} m/s²)`;
+      document.getElementById('bravoThrottleSlider').value = bThr;
+      document.getElementById('bravoThrottleLabel').textContent = `${Math.round(bThr * 100)}% (${(SPECS.shipThrustAccel * bThr).toFixed(2)} m/s²)`;
+
+      const aDeg = ((Math.round((state.ships.alpha.thrustAngleRad ?? 0) * 180 / Math.PI) % 360) + 360) % 360;
+      const bDeg = ((Math.round((state.ships.bravo.thrustAngleRad ?? 0) * 180 / Math.PI) % 360) + 360) % 360;
+      document.getElementById('alphaThrustAngle').value = aDeg;
+      document.getElementById('bravoThrustAngle').value = bDeg;
+    }
+
+    function initUI() {
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = 'tab-btn py-1.5 px-1.5 rounded-lg font-mono text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition';
+          });
+          btn.className = 'tab-btn active py-1.5 px-1.5 rounded-lg font-mono text-[10px] font-semibold bg-slate-800 text-cyan-300 border border-cyan-500/30 transition';
+
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-content').forEach(pane => pane.classList.add('hidden'));
+          document.getElementById(`tab-${target}`).classList.remove('hidden');
+        });
+      });
+
+      // Top HUD Zoom & Clear Controls
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.zoom = Math.min(60.0, state.zoom * 1.35);
+        renderCanvas();
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.zoom = Math.max(0.35, state.zoom / 1.35);
+        renderCanvas();
+      });
+      document.getElementById('btnResetView').addEventListener('click', () => {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        renderCanvas();
+      });
+      document.getElementById('btnInnerZoom').addEventListener('click', () => {
+        state.zoom = 8.0;
+        state.panX = 0;
+        state.panY = 0;
+        renderCanvas();
+      });
+      document.getElementById('btnClearBodies').addEventListener('click', () => {
+        state.bodies = [];
+        renderBodiesList();
+        recalculateAll();
+      });
+
+      // Ship Placement Buttons
+      document.getElementById('btnPlaceAlpha').addEventListener('click', () => {
+        enterPlacementMode({ kind: 'ship', shipId: 'alpha' }, 'CLICK ON SECTOR GRID TO PLACE SHIP ALPHA');
+      });
+      document.getElementById('btnPlaceBravo').addEventListener('click', () => {
+        enterPlacementMode({ kind: 'ship', shipId: 'bravo' }, 'CLICK ON SECTOR GRID TO PLACE STATIONARY TEST BRAVO');
+      });
+      document.getElementById('btnCancelPlace').addEventListener('click', exitPlacementMode);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.placingMode) {
+          exitPlacementMode();
+        }
+      });
+
+      // Celestial Preset Placement Buttons
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-preset');
+          const preset = CELESTIAL_PRESETS[key];
+          if (preset) {
+            enterPlacementMode({ kind: 'body', presetKey: key }, `CLICK ON SECTOR GRID TO PLACE ${preset.name.toUpperCase()}`);
+          }
+        });
+      });
+
+      // Tactical Layer Toggles
+      const bindToggle = (btnId, badgeId, layerKey, color) => {
+        document.getElementById(btnId).addEventListener('click', () => {
+          state.layers[layerKey] = !state.layers[layerKey];
+          syncToggleBadge(btnId, badgeId, state.layers[layerKey], color);
+          recalculateAll();
+        });
+      };
+
+      bindToggle('toggleAdvMap', 'badgeAdvMap', 'advantageMap', 'rose');
+      bindToggle('toggleBravoTest', 'badgeBravoTest', 'showBravo', 'orange');
+      bindToggle('toggleEnvelopes', 'badgeEnvelopes', 'envelopes', 'cyan');
+      bindToggle('toggleFieldGrid', 'badgeFieldGrid', 'fieldGrid', 'indigo');
+      bindToggle('toggleShipMissiles', 'badgeShipMissiles', 'shipMissiles', 'emerald');
+      bindToggle('toggleCornerMissiles', 'badgeCornerMissiles', 'cornerMissiles', 'purple');
+
+      document.getElementById('advMetricSelect').addEventListener('change', (e) => {
+        state.advantageMode = e.target.value;
+        recalculateAll();
+      });
+
+      document.getElementById('cornerTargetSelect').addEventListener('change', (e) => {
+        state.cornerTargetMode = e.target.value;
+        recalculateAll();
+      });
+
+      // Gravity Amplification Slider & Envelope Duration
+      document.getElementById('gravScaleSlider').addEventListener('input', (e) => {
+        state.gravExponent = parseFloat(e.target.value);
+        const label = state.gravExponent === 0 ? '1× (True Newtonian)' : `10^${state.gravExponent}×`;
+        document.getElementById('gravScaleVal').textContent = label;
+        recalculateAll();
+      });
+
+      document.getElementById('envelopeDuration').addEventListener('change', (e) => {
+        state.envelopeWindowSec = parseInt(e.target.value, 10);
+        recalculateAll();
+      });
+
+      // Quick Scenario Presets
+      document.getElementById('scenWellAmbush').addEventListener('click', () => {
+        state.bodies = [
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.sun, x: 0.0, y: 0.0 },
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.jupiter, x: 5.2, y: 0.0 },
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: -7.5, y: 5.8 }
+        ];
+        state.ships.alpha = { ...state.ships.alpha, x: -8.0, y: -4.0, vx: 18000, vy: 10000 };
+        state.ships.bravo = { ...state.ships.bravo, x: 11.0, y: 6.0, vx: 0, vy: 0 };
+        state.gravExponent = 2.0;
+        document.getElementById('gravScaleSlider').value = 2.0;
+        document.getElementById('gravScaleVal').textContent = '10^2×';
+        syncVelocityInputs();
+        renderBodiesList();
+        recalculateAll();
+      });
+
+      document.getElementById('scenSlingshot').addEventListener('click', () => {
+        state.bodies = [
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.blackhole, x: -6.0, y: 4.0 },
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.sun, x: 8.0, y: -5.0 }
+        ];
+        state.ships.alpha = { ...state.ships.alpha, x: -16.0, y: -10.0, vx: 25000, vy: 14000 };
+        state.ships.bravo = { ...state.ships.bravo, x: 16.0, y: 10.0, vx: 0, vy: 0 };
+        state.gravExponent = 1.0;
+        document.getElementById('gravScaleSlider').value = 1.0;
+        document.getElementById('gravScaleVal').textContent = '10^1×';
+        syncVelocityInputs();
+        renderBodiesList();
+        recalculateAll();
+      });
+
+      document.getElementById('scenEmpty').addEventListener('click', () => {
+        state.bodies = [];
+        state.ships.alpha = { ...state.ships.alpha, x: -10.0, y: 0.0, vx: 15000, vy: 0 };
+        state.ships.bravo = { ...state.ships.bravo, x: 10.0, y: 0.0, vx: 0, vy: 0 };
+        syncVelocityInputs();
+        renderBodiesList();
+        recalculateAll();
+      });
+
+      // Phase-Space Dominance & Edge-Case Map Controls
+      const setDominanceMapActive = (active) => {
+        state.layers.dominanceMap = active;
+        const btn = document.getElementById('toggleDominanceMap');
+        if (active) {
+          btn.textContent = 'ON (ACTIVE)';
+          btn.className = 'px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-cyan-400 text-slate-950 border border-cyan-300 transition';
+        } else {
+          btn.textContent = 'OFF';
+          btn.className = 'px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition';
+        }
+      };
+
+      document.getElementById('toggleDominanceMap').addEventListener('click', () => {
+        setDominanceMapActive(!state.layers.dominanceMap);
+        recalculateAll();
+      });
+
+      document.getElementById('dominanceProbeSelect').addEventListener('change', (e) => {
+        state.dominance.probeShip = e.target.value;
+        recalculateAll();
+      });
+
+      document.getElementById('dominanceResSelect').addEventListener('change', (e) => {
+        state.dominance.resolution = parseInt(e.target.value, 10);
+        recalculateAll();
+      });
+
+      document.getElementById('cbSnapOnClick').addEventListener('change', (e) => {
+        state.dominance.snapOnClick = e.target.checked;
+      });
+
+      document.getElementById('rocketEnduranceSelect').addEventListener('change', (e) => {
+        state.dominance.maxEnduranceSec = parseInt(e.target.value, 10);
+        recalculateAll();
+      });
+
+      // Edge-case scenario buttons in Tab 2
+      const loadEdgeScenario = (bodies, alphaCfg, bravoCfg) => {
+        state.bodies = bodies;
+        state.ships.alpha = { ...state.ships.alpha, ...alphaCfg };
+        state.ships.bravo = { ...state.ships.bravo, ...bravoCfg };
+        state.layers.showBravo = true;
+        syncToggleBadge('toggleBravoTest', 'badgeBravoTest', true, 'orange');
+        setDominanceMapActive(true);
+        syncVelocityInputs();
+        renderBodiesList();
+        recalculateAll();
+      };
+
+      document.getElementById('edgeScenHighGround').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 1.5, y: 1.2 }],
+          { x: -2.2, y: -1.6, vx: 8000, vy: 6000 },
+          { x: 1.2, y: 0.9, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenSlingshot').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 0.0, y: 0.0 }],
+          { x: -2.5, y: -0.7, vx: 20000, vy: 0 },
+          { x: 2.5, y: 0.7, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenOcclusion').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 0.0, y: 0.0 }],
+          { x: -2.2, y: 0.0, vx: 0, vy: 8000 },
+          { x: 2.2, y: 0.0, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenVelocityFlip').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.earth, x: 0.0, y: 0.0 }],
+          { x: -2.0, y: -1.0, vx: 28000, vy: 14000 },
+          { x: 2.0, y: 1.0, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenCornerCrossfire').addEventListener('click', () => {
+        state.layers.cornerMissiles = true;
+        syncToggleBadge('toggleCornerMissiles', 'badgeCornerMissiles', true, 'purple');
+        loadEdgeScenario(
+          [
+            { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: -1.2, y: 1.2 },
+            { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 1.2, y: -1.2 }
+          ],
+          { x: -1.8, y: -1.8, vx: 12000, vy: 12000 },
+          { x: 1.8, y: 1.8, vx: 0, vy: 0 }
+        );
+      });
+
+      // Tab 3: Predictive Possibility Graphs & Velocity Inputs
+      document.getElementById('togglePredictive').addEventListener('click', (e) => {
+        state.layers.predictive = !state.layers.predictive;
+        e.target.textContent = state.layers.predictive ? 'ACTIVE' : 'OFF';
+        e.target.className = state.layers.predictive
+          ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-cyan-400 text-slate-950'
+          : 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-800 text-slate-400';
+        recalculateAll();
+      });
+
+      document.querySelectorAll('.horizon-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.horizons = Array.from(document.querySelectorAll('.horizon-cb:checked')).map(el => parseInt(el.value, 10));
+          recalculateAll();
+        });
+      });
+
+      const bindVelInput = (id, shipKey, axisKey) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const valKmS = parseFloat(e.target.value) || 0;
+          state.ships[shipKey][axisKey] = valKmS * 1000;
+          recalculateAll();
+        });
+      };
+
+      bindVelInput('alphaVx', 'alpha', 'vx');
+      bindVelInput('alphaVy', 'alpha', 'vy');
+      bindVelInput('bravoVx', 'bravo', 'vx');
+      bindVelInput('bravoVy', 'bravo', 'vy');
+
+      const bindThrottleSlider = (sliderId, labelId, shipKey) => {
+        document.getElementById(sliderId).addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          state.ships[shipKey].throttle = val;
+          const pct = Math.round(val * 100);
+          const accel = (SPECS.shipThrustAccel * val).toFixed(2);
+          document.getElementById(labelId).textContent = `${pct}% (${accel} m/s²)`;
+          recalculateAll();
+        });
+      };
+
+      bindThrottleSlider('alphaThrottleSlider', 'alphaThrottleLabel', 'alpha');
+      bindThrottleSlider('bravoThrottleSlider', 'bravoThrottleLabel', 'bravo');
+
+      const bindAngleInput = (inputId, shipKey) => {
+        document.getElementById(inputId).addEventListener('input', (e) => {
+          const deg = parseFloat(e.target.value) || 0;
+          state.ships[shipKey].thrustAngleRad = (deg * Math.PI) / 180;
+          recalculateAll();
+        });
+      };
+
+      bindAngleInput('alphaThrustAngle', 'alpha');
+      bindAngleInput('bravoThrustAngle', 'bravo');
+
+      document.getElementById('btnAlignAlphaVel').addEventListener('click', () => {
+        const s = state.ships.alpha;
+        if (Math.hypot(s.vx, s.vy) > 1) {
+          s.thrustAngleRad = Math.atan2(s.vy, s.vx);
+          syncVelocityInputs();
+          recalculateAll();
+        }
+      });
+
+      document.getElementById('btnAlignBravoVel').addEventListener('click', () => {
+        const s = state.ships.bravo;
+        if (Math.hypot(s.vx, s.vy) > 1) {
+          s.thrustAngleRad = Math.atan2(s.vy, s.vx);
+          syncVelocityInputs();
+          recalculateAll();
+        }
+      });
+
+      document.getElementById('btnZeroAlpha').addEventListener('click', () => {
+        state.ships.alpha.vx = 0;
+        state.ships.alpha.vy = 0;
+        syncVelocityInputs();
+        recalculateAll();
+      });
+
+      document.getElementById('btnZeroBravo').addEventListener('click', () => {
+        state.ships.bravo.vx = 0;
+        state.ships.bravo.vy = 0;
+        syncVelocityInputs();
+        recalculateAll();
+      });
+
+      // Canvas Pointer & Wheel Events
+      canvas.addEventListener('pointerdown', handlePointerDown);
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerup', handlePointerUp);
+      canvas.addEventListener('wheel', handleWheel, { passive: false });
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initUI();
+      renderBodiesList();
+      resizeCanvas();
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>
