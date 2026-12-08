@@ -76,7 +76,7 @@
             <span class="text-slate-600">|</span>
             <h1 class="text-xs sm:text-sm font-semibold text-slate-100 tracking-tight">Orbital Mechanics &amp; Tactical Energy Visualizer</h1>
           </div>
-          <p class="text-[10px] font-mono text-slate-400">80 × 80 AU SOLAR SYSTEM SECTOR • EVENT-DRIVEN NEWTONIAN SOLVER</p>
+          <p class="text-[10px] font-mono text-slate-400">3 × 3 AU SECTOR (0.025 AU MICRO-GRID) • HIGH-RES NEWTONIAN SOLVER</p>
         </div>
       </div>
 
@@ -84,8 +84,8 @@
       <div class="pointer-events-auto flex items-center gap-1.5 bg-slatepanel/90 backdrop-blur-md border border-slateborder p-1.5 rounded-xl shadow-lg">
         <button id="btnZoomIn" title="Zoom In" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">+</button>
         <button id="btnZoomOut" title="Zoom Out" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">−</button>
-        <button id="btnResetView" title="Fit Full 80x80 AU Solar System" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">80 AU FIT</button>
-        <button id="btnInnerZoom" title="Zoom to Inner System (10x10 AU)" class="px-2.5 py-1.5 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-200 font-mono text-[11px] transition">10 AU INNER</button>
+        <button id="btnResetView" title="Fit Full 3.0 x 3.0 AU Sector" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">3 AU FIT</button>
+        <button id="btnInnerZoom" title="Zoom to 0.5 x 0.5 AU (0.025 AU Sub-Grid)" class="px-2.5 py-1.5 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-200 font-mono text-[11px] transition">0.5 AU (0.025 GRID)</button>
         <div class="h-4 w-[1px] bg-slateborder mx-0.5"></div>
         <button id="btnClearBodies" title="Remove All Celestial Bodies" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/40 text-rose-300 font-mono text-[11px] transition">CLEAR MASSES</button>
       </div>
@@ -104,7 +104,7 @@
     <!-- Bottom Left Cursor & Telemetry Bar -->
     <div class="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
       <div class="pointer-events-auto bg-slatepanel/90 backdrop-blur-md border border-slateborder px-3 py-1.5 rounded-xl font-mono text-[11px] text-slate-300 flex flex-wrap items-center gap-2.5 shadow-lg">
-        <span>POS: <strong id="hudCoords" class="text-cyan-300">+0.000, +0.000 AU</strong></span>
+        <span>POS: <strong id="hudCoords" class="text-cyan-300">+0.00, +0.00 AU</strong></span>
         <span class="text-slate-600">|</span>
         <span>Φ(r): <strong id="hudPotential" class="text-indigo-300">0.00 J/kg</strong></span>
         <span class="text-slate-600">|</span>
@@ -145,7 +145,7 @@
           <span id="verdictBadge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">NEUTRAL FIELD</span>
         </div>
         <p id="verdictSummary" class="text-xs text-slate-300 leading-relaxed mb-2.5">
-          Place Ship Alpha or celestial masses to evaluate where an opposing stationary or dynamic ship holds a tactical energy or first-strike advantage.
+          Place Ship Alpha or celestial masses to evaluate where an opposing ship holds a tactical energy or first-strike advantage.
         </p>
 
         <!-- Alpha vs Bravo Comparative Telemetry Matrix -->
@@ -153,7 +153,7 @@
           <div class="rounded-lg bg-cyan-950/20 border border-cyan-500/25 p-2">
             <div class="flex items-center justify-between text-cyan-300 font-bold mb-1">
               <span>SHIP ALPHA</span>
-              <span id="alphaPosLabel" class="text-[10px] text-cyan-400/80">(-2.0, -1.0)</span>
+              <span id="alphaPosLabel" class="text-[10px] text-cyan-400/80">(-0.75, -0.50)</span>
             </div>
             <div class="space-y-0.5 text-[10px] text-slate-300">
               <div class="flex justify-between"><span class="text-slate-400">Spec. Energy ε:</span><span id="alphaEnergy" class="font-semibold">0.00 kJ/kg</span></div>
@@ -166,7 +166,7 @@
           <div class="rounded-lg bg-orange-950/20 border border-orange-500/25 p-2">
             <div class="flex items-center justify-between text-orange-300 font-bold mb-1">
               <span>TEST BRAVO</span>
-              <span id="bravoPosLabel" class="text-[10px] text-orange-400/80">(+2.0, +1.0)</span>
+              <span id="bravoPosLabel" class="text-[10px] text-orange-400/80">(+0.80, +0.55)</span>
             </div>
             <div class="space-y-0.5 text-[10px] text-slate-300">
               <div class="flex justify-between"><span class="text-slate-400">Spec. Energy ε:</span><span id="bravoEnergy" class="font-semibold">0.00 kJ/kg</span></div>
@@ -339,7 +339,7 @@
 
           <div class="pt-1">
             <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
-              <span>ACTIVE SECTOR MASSES (<span id="bodyCount">1</span>)</span>
+              <span>ACTIVE SECTOR MASSES (<span id="bodyCount">3</span>)</span>
               <span>DRAG ON MAP TO MOVE</span>
             </div>
             <div id="bodiesList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
@@ -350,10 +350,10 @@
         <section class="rounded-xl bg-[#0a111c] border border-slateborder p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300">Field Amplification &amp; Burn Window</h2>
-            <span id="gravScaleVal" class="font-mono text-[11px] text-indigo-300 font-semibold">10²× (Solar Tactical)</span>
+            <span id="gravScaleVal" class="font-mono text-[11px] text-indigo-300 font-semibold">10^2×</span>
           </div>
           <p class="text-[10px] text-slate-400 leading-snug">
-            Across 80 AU, use <span class="font-mono text-slate-300">1×</span> for exact real-world Solar/Black Hole mechanics, or amplify <span class="font-mono text-slate-300">G</span> up to 10⁶× for planetary micro-wells.
+            Across 3 AU (0.025 AU grid), use <span class="font-mono text-slate-300">1×</span> for exact real-world Solar/Black Hole mechanics, or amplify <span class="font-mono text-slate-300">G</span> up to 10⁶× for planetary micro-wells.
           </p>
           <input id="gravScaleSlider" type="range" min="0" max="6" step="0.5" value="2" class="w-full" />
           <div class="flex justify-between font-mono text-[9px] text-slate-500">
@@ -367,10 +367,10 @@
           <div class="pt-1 flex items-center justify-between">
             <label for="envelopeDuration" class="font-mono text-[11px] text-slate-300">Missile Envelope Window:</label>
             <select id="envelopeDuration" class="bg-slate-900 border border-slateborder rounded-lg px-2 py-1 font-mono text-[11px] text-cyan-300">
-              <option value="3600">+1 Hour (3,600 s)</option>
-              <option value="14400" selected>+4 Hours (14,400 s)</option>
+              <option value="1800">+30 Min (1,800 s)</option>
+              <option value="3600" selected>+1 Hour (3,600 s)</option>
+              <option value="14400">+4 Hours (14,400 s)</option>
               <option value="43200">+12 Hours (43,200 s)</option>
-              <option value="86400">+24 Hours (86,400 s)</option>
             </select>
           </div>
         </section>
@@ -398,9 +398,9 @@
             <div class="bg-slate-900/90 border border-slateborder rounded-lg p-2">
               <label for="dominanceResSelect" class="block text-[9px] text-slate-400 mb-1">GRID SAMPLING DENSITY</label>
               <select id="dominanceResSelect" class="w-full bg-slate-950 border border-slateborder rounded px-2 py-1 text-[11px] text-slate-200 focus:outline-none">
-                <option value="28">Coarse (28 × 28)</option>
-                <option value="38" selected>Balanced (38 × 38)</option>
-                <option value="50">High-Res (50 × 50)</option>
+                <option value="36">Standard (36 × 36 • 0.083 AU)</option>
+                <option value="48" selected>Sharp (48 × 48 • 0.063 AU)</option>
+                <option value="60">Ultra-Sharp (60 × 60 • 0.050 AU)</option>
               </select>
             </div>
           </div>
@@ -628,7 +628,7 @@
           <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2">WB-001 Combatant &amp; Ordnance Baseline</h2>
           <div class="flex justify-between py-1 border-b border-slateborder/60">
             <span class="text-slate-400">Combat Sector Grid:</span>
-            <span class="text-slate-200">80.0 × 80.0 AU (Full Solar System)</span>
+            <span class="text-slate-200">3.0 × 3.0 AU (0.025 AU Micro-Grid)</span>
           </div>
           <div class="flex justify-between py-1 border-b border-slateborder/60">
             <span class="text-slate-400">Ship Dry/Wet Mass:</span>
@@ -660,120 +660,119 @@
      */
     const AU_METERS = 1.495978707e11;
     const G_REAL = 6.67430e-11;
-    const SECTOR_AU = 80.0;
+    const SECTOR_AU = 3.0;
     const HALF_SECTOR = SECTOR_AU / 2;
 
     const SPECS = {
       shipMassKg: 120000,
-      shipThrustAccel: 15.0,
-      missileThrustAccel: 150.0
+      shipThrustAccel: 15.0,       // m/s^2 (10x modern baseline)
+      missileThrustAccel: 150.0,   // m/s^2 (100x modern baseline)
+      softeningAU: 0.022,          // Gravitational softening length in AU
+      impactRadiusAU: 0.012        // Warhead proximity / intercept radius in AU
     };
 
     const CELESTIAL_PRESETS = {
       asteroid: {
-        type: 'asteroid',
         name: 'Asteroid (Ceres)',
-        mass: 9.3835e20,
-        radiusKm: 469.7,
+        mass: 9.383e20,
+        captureRadiusAU: 0.015,
+        drawRadius: 5,
         color: '#a8a29e',
-        glow: 'rgba(168, 162, 158, 0.35)',
-        drawRadius: 5
+        glow: 'rgba(168, 162, 158, 0.25)'
       },
       moon: {
-        type: 'moon',
         name: 'Moon (Luna)',
         mass: 7.342e22,
-        radiusKm: 1737.4,
+        captureRadiusAU: 0.02,
+        drawRadius: 7,
         color: '#cbd5e1',
-        glow: 'rgba(203, 213, 225, 0.45)',
-        drawRadius: 7
+        glow: 'rgba(203, 213, 225, 0.32)'
       },
       earth: {
-        type: 'earth',
         name: 'Earth (Terra)',
-        mass: 5.9722e24,
-        radiusKm: 6371.0,
+        mass: 5.972e24,
+        captureRadiusAU: 0.03,
+        drawRadius: 9,
         color: '#3b82f6',
-        glow: 'rgba(59, 130, 246, 0.55)',
-        drawRadius: 9
+        glow: 'rgba(59, 130, 246, 0.42)'
       },
       saturn: {
-        type: 'saturn',
         name: 'Saturn',
-        mass: 5.6834e26,
-        radiusKm: 58232.0,
-        color: '#fbbf24',
-        glow: 'rgba(251, 191, 36, 0.55)',
+        mass: 5.683e26,
+        captureRadiusAU: 0.055,
         drawRadius: 12,
+        color: '#fcd34d',
+        glow: 'rgba(252, 211, 77, 0.45)',
         hasRings: true
       },
       jupiter: {
-        type: 'jupiter',
         name: 'Jupiter',
-        mass: 1.8982e27,
-        radiusKm: 69911.0,
+        mass: 1.898e27,
+        captureRadiusAU: 0.065,
+        drawRadius: 14,
         color: '#fb923c',
-        glow: 'rgba(251, 146, 60, 0.6)',
-        drawRadius: 14
+        glow: 'rgba(251, 146, 60, 0.48)'
       },
       sun: {
-        type: 'sun',
         name: 'Sun (Sol)',
         mass: 1.9885e30,
-        radiusKm: 696340.0,
+        captureRadiusAU: 0.09,
+        drawRadius: 17,
         color: '#fde047',
-        glow: 'rgba(253, 224, 71, 0.78)',
-        drawRadius: 19,
-        isStar: true
+        glow: 'rgba(253, 224, 71, 0.65)'
       },
       blackhole: {
-        type: 'blackhole',
         name: 'Black Hole (5 M☉)',
         mass: 9.9425e30,
-        radiusKm: 14.77,
-        color: '#050508',
-        glow: 'rgba(217, 70, 239, 0.85)',
-        drawRadius: 15,
+        captureRadiusAU: 0.11,
+        drawRadius: 13,
+        color: '#09090b',
+        glow: 'rgba(217, 70, 239, 0.72)',
         isBlackHole: true
       }
     };
 
+    /**
+     * ============================================================================
+     * APPLICATION STATE (STRICTLY EVENT-DRIVEN — NO PER-TICK LOOP)
+     * ============================================================================
+     */
     const state = {
       zoom: 1.0,
       panX: 0.0,
       panY: 0.0,
       gravExponent: 2.0,
-      envelopeWindowSec: 14400,
+      envelopeWindowSec: 3600,
       horizons: [300, 3600, 28800, 86400],
+      advantageMode: 'combined',
+      cornerTargetMode: 'split',
+      nextBodyId: 4,
 
       layers: {
         advantageMap: true,
         showBravo: true,
-        dominanceMap: false,
         envelopes: true,
         fieldGrid: true,
         shipMissiles: true,
         cornerMissiles: true,
+        dominanceMap: false,
         predictive: true
       },
 
       dominance: {
         probeShip: 'bravo',
-        resolution: 38,
+        resolution: 48,
         snapOnClick: true,
         maxEnduranceSec: 43200
       },
-
-      advantageMode: 'combined',
-      cornerTargetMode: 'split',
 
       ships: {
         alpha: {
           id: 'alpha',
           name: 'Alpha',
           color: '#22d3ee',
-          x: -8.0,
-          y: -4.0,
+          x: -0.75,
+          y: -0.50,
           vx: 18000,
           vy: 10000,
           throttle: 1.0,
@@ -783,8 +782,8 @@
           id: 'bravo',
           name: 'Bravo',
           color: '#fb923c',
-          x: 11.0,
-          y: 6.0,
+          x: 0.80,
+          y: 0.55,
           vx: 0,
           vy: 0,
           throttle: 1.0,
@@ -801,51 +800,59 @@
         },
         {
           id: 'body-2',
-          ...CELESTIAL_PRESETS.jupiter,
-          x: 5.2,
+          ...CELESTIAL_PRESETS.earth,
+          x: 1.0,
           y: 0.0
         },
         {
           id: 'body-3',
           ...CELESTIAL_PRESETS.saturn,
-          x: -7.5,
-          y: 5.8
+          x: -0.85,
+          y: 0.72
         }
       ],
 
       placingMode: null,
       draggingEntity: null,
-      hoverPosAU: { x: 0, y: 0 },
-      nextBodyId: 4
+      hoverPosAU: { x: 0, y: 0 }
     };
 
-    let analysisCache = {
-      advantageField: null,
-      engagement: null,
-      cornerPaths: [],
-      alphaEnvelope: [],
-      bravoEnvelope: [],
-      alphaPredictions: [],
-      bravoPredictions: [],
+    const analysisCache = {
       alphaStats: null,
       bravoStats: null,
-      dominanceGrid: null
+      engagement: null,
+      advantageGrid: null,
+      dominanceGrid: null,
+      alphaEnvelope: null,
+      bravoEnvelope: null,
+      alphaPred: null,
+      bravoPred: null,
+      cornerSalvos: null
     };
-
-    const canvas = document.getElementById('tacticalCanvas');
-    const ctx = canvas.getContext('2d');
-    let canvasWidth = 0;
-    let canvasHeight = 0;
-    let dpr = window.devicePixelRatio || 1;
 
     /**
      * ============================================================================
-     * COORDINATE TRANSFORMATIONS & FORMATTING HELPERS
+     * CANVAS & COORDINATE TRANSFORMATION UTILITIES
      * ============================================================================
      */
+    const canvas = document.getElementById('tacticalCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 800;
+    let canvasHeight = 600;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = Math.max(300, rect.width);
+      canvasHeight = Math.max(300, rect.height);
+      canvas.width = Math.round(canvasWidth * dpr);
+      canvas.height = Math.round(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderCanvas();
+    }
+
     function getBasePixelsPerAU() {
-      const minDim = Math.min(canvasWidth || 800, canvasHeight || 600);
-      return (minDim * 0.84) / SECTOR_AU;
+      return (Math.min(canvasWidth, canvasHeight) * 0.84) / SECTOR_AU;
     }
 
     function auToScreen(xAU, yAU) {
@@ -872,29 +879,46 @@
       };
     }
 
-    function formatEnergy(jPerKg) {
-      const absVal = Math.abs(jPerKg);
-      if (absVal >= 1e9) return `${(jPerKg / 1e9).toFixed(2)} GJ/kg`;
-      if (absVal >= 1e6) return `${(jPerKg / 1e6).toFixed(2)} MJ/kg`;
-      return `${(jPerKg / 1e3).toFixed(2)} kJ/kg`;
-    }
-
-    function formatDuration(sec) {
-      if (!isFinite(sec) || sec <= 0) return '--';
-      if (sec < 60) return `${sec.toFixed(0)}s`;
-      const mins = sec / 60;
-      if (mins < 120) return `${mins.toFixed(1)}m`;
-      return `${(sec / 3600).toFixed(2)}h`;
-    }
-
-    function formatHorizonLabel(sec) {
-      if (sec < 3600) return `+${Math.round(sec / 60)}m`;
-      return `+${Math.round(sec / 3600)}h`;
+    function getThrustHandleScreenPos(ship) {
+      const s = auToScreen(ship.x, ship.y);
+      const ang = ship.thrustAngleRad ?? 0;
+      const len = 34;
+      return {
+        sx: s.x + Math.cos(ang) * len,
+        sy: s.y - Math.sin(ang) * len
+      };
     }
 
     /**
      * ============================================================================
-     * NEWTONIAN GRAVITATION & RK4 INTEGRATOR
+     * FORMATTING HELPERS
+     * ============================================================================
+     */
+    function formatEnergy(joulesPerKg) {
+      if (!Number.isFinite(joulesPerKg)) return '0.00 kJ/kg';
+      const absJ = Math.abs(joulesPerKg);
+      if (absJ >= 1e9) return `${(joulesPerKg / 1e9).toFixed(2)} GJ/kg`;
+      if (absJ >= 1e6) return `${(joulesPerKg / 1e6).toFixed(2)} MJ/kg`;
+      return `${(joulesPerKg / 1e3).toFixed(2)} kJ/kg`;
+    }
+
+    function formatDuration(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return '0.0m';
+      if (seconds < 60) return `${seconds.toFixed(0)}s`;
+      const mins = seconds / 60;
+      if (mins < 90) return `${mins.toFixed(1)}m`;
+      const hrs = seconds / 3600;
+      return `${hrs.toFixed(2)}h`;
+    }
+
+    function formatHorizonLabel(seconds) {
+      if (seconds < 3600) return `+${Math.round(seconds / 60)}m`;
+      return `+${Math.round(seconds / 3600)}h`;
+    }
+
+    /**
+     * ============================================================================
+     * NEWTONIAN GRAVITATION, SPECIFIC ORBITAL ENERGY & RK4 INTEGRATOR
      * ============================================================================
      */
     function getEffectiveG() {
@@ -903,20 +927,22 @@
 
     function evaluateGravityField(xAU, yAU) {
       const Geff = getEffectiveG();
+      const softM = SPECS.softeningAU * AU_METERS;
+      const softM2 = softM * softM;
+
       let ax = 0;
       let ay = 0;
       let phi = 0;
-      const softeningM = 0.03 * AU_METERS;
 
       for (const b of state.bodies) {
-        const dx = (b.x - xAU) * AU_METERS;
-        const dy = (b.y - yAU) * AU_METERS;
-        const r2 = dx * dx + dy * dy + softeningM * softeningM;
+        const dxM = (b.x - xAU) * AU_METERS;
+        const dyM = (b.y - yAU) * AU_METERS;
+        const r2 = dxM * dxM + dyM * dyM + softM2;
         const r = Math.sqrt(r2);
         const invR3 = 1.0 / (r2 * r);
 
-        ax += Geff * b.mass * dx * invR3;
-        ay += Geff * b.mass * dy * invR3;
+        ax += Geff * b.mass * dxM * invR3;
+        ay += Geff * b.mass * dyM * invR3;
         phi -= (Geff * b.mass) / r;
       }
 
@@ -925,355 +951,207 @@
 
     function computeOrbitalEnergyState(xAU, yAU, vx, vy) {
       const field = evaluateGravityField(xAU, yAU);
-      const v2 = vx * vx + vy * vy;
-      const kinetic = 0.5 * v2;
+      const speed = Math.hypot(vx, vy);
+      const kinetic = 0.5 * speed * speed;
       const specificEnergy = kinetic + field.phi;
       const vEsc = Math.sqrt(Math.max(0, -2 * field.phi));
       return {
         phi: field.phi,
         kinetic,
         specificEnergy,
+        speed,
         vEsc,
-        speed: Math.sqrt(v2)
+        gMag: field.gMag
       };
     }
 
-    function rk4Step(st, dt, accelFn) {
-      const a1 = accelFn(st.x, st.y, st.vx, st.vy);
+    function rk4Step(stateVec, dt, accelFn) {
+      const k1 = accelFn(stateVec.x, stateVec.y, stateVec.vx, stateVec.vy, 0);
 
-      const x2 = st.x + 0.5 * dt * st.vx;
-      const y2 = st.y + 0.5 * dt * st.vy;
-      const vx2 = st.vx + 0.5 * dt * a1.ax;
-      const vy2 = st.vy + 0.5 * dt * a1.ay;
-      const a2 = accelFn(x2, y2, vx2, vy2);
+      const s2x = stateVec.x + (stateVec.vx * 0.5 * dt) / AU_METERS;
+      const s2y = stateVec.y + (stateVec.vy * 0.5 * dt) / AU_METERS;
+      const s2vx = stateVec.vx + k1.ax * 0.5 * dt;
+      const s2vy = stateVec.vy + k1.ay * 0.5 * dt;
+      const k2 = accelFn(s2x, s2y, s2vx, s2vy, 0.5 * dt);
 
-      const x3 = st.x + 0.5 * dt * vx2;
-      const y3 = st.y + 0.5 * dt * vy2;
-      const vx3 = st.vx + 0.5 * dt * a2.ax;
-      const vy3 = st.vy + 0.5 * dt * a2.ay;
-      const a3 = accelFn(x3, y3, vx3, vy3);
+      const s3x = stateVec.x + (s2vx * 0.5 * dt) / AU_METERS;
+      const s3y = stateVec.y + (s2vy * 0.5 * dt) / AU_METERS;
+      const s3vx = stateVec.vx + k2.ax * 0.5 * dt;
+      const s3vy = stateVec.vy + k2.ay * 0.5 * dt;
+      const k3 = accelFn(s3x, s3y, s3vx, s3vy, 0.5 * dt);
 
-      const x4 = st.x + dt * vx3;
-      const y4 = st.y + dt * vy3;
-      const vx4 = st.vx + dt * a3.ax;
-      const vy4 = st.vy + dt * a3.ay;
-      const a4 = accelFn(x4, y4, vx4, vy4);
+      const s4x = stateVec.x + (s3vx * dt) / AU_METERS;
+      const s4y = stateVec.y + (s3vy * dt) / AU_METERS;
+      const s4vx = stateVec.vx + k3.ax * dt;
+      const s4vy = stateVec.vy + k3.ay * dt;
+      const k4 = accelFn(s4x, s4y, s4vx, s4vy, dt);
 
-      return {
-        x: st.x + (dt / 6) * (st.vx + 2 * vx2 + 2 * vx3 + vx4),
-        y: st.y + (dt / 6) * (st.vy + 2 * vy2 + 2 * vy3 + vy4),
-        vx: st.vx + (dt / 6) * (a1.ax + 2 * a2.ax + 2 * a3.ax + a4.ax),
-        vy: st.vy + (dt / 6) * (a1.ay + 2 * a2.ay + 2 * a3.ay + a4.ay)
-      };
-    }
+      const vxNext = stateVec.vx + (dt / 6.0) * (k1.ax + 2 * k2.ax + 2 * k3.ax + k4.ax);
+      const vyNext = stateVec.vy + (dt / 6.0) * (k1.ay + 2 * k2.ay + 2 * k3.ay + k4.ay);
+      const xNext = stateVec.x + (dt / (6.0 * AU_METERS)) * (stateVec.vx + 2 * s2vx + 2 * s3vx + s4vx);
+      const yNext = stateVec.y + (dt / (6.0 * AU_METERS)) * (stateVec.vy + 2 * s2vy + 2 * s3vy + s4vy);
 
-    function getShipThrustVector(ship) {
-      const mag = SPECS.shipThrustAccel * (ship.throttle ?? 1.0);
-      const ang = ship.thrustAngleRad ?? 0;
-      return {
-        ax: Math.cos(ang) * mag,
-        ay: Math.sin(ang) * mag,
-        mag,
-        ang
-      };
-    }
-
-    function getThrustHandleScreenPos(ship) {
-      const s = auToScreen(ship.x, ship.y);
-      const ang = ship.thrustAngleRad ?? 0;
-      const throttle = ship.throttle ?? 1.0;
-      const lenPx = 34 + throttle * 32;
-      return {
-        sx: s.x + Math.cos(ang) * lenPx,
-        sy: s.y - Math.sin(ang) * lenPx,
-        originX: s.x,
-        originY: s.y,
-        lenPx,
-        ang
-      };
+      return { x: xNext, y: yNext, vx: vxNext, vy: vyNext };
     }
 
     /**
      * ============================================================================
-     * SPATIAL OPPOSING-SHIP (VELOCITY & ACCELERATION) ADVANTAGE FIELD SOLVER
-     * Evaluates every sector point assuming an opposing ship with Test Bravo's
-     * configured velocity vector (vx, vy), thrust throttle, and thrust direction.
+     * GUIDED MISSILE INTERCEPT SOLVER & ENGAGEMENT EVALUATION
      * ============================================================================
      */
-    function evaluateOpponentAdvantageAtPoint(xAU, yAU) {
-      const alpha = state.ships.alpha;
-      const bravo = state.ships.bravo;
-      const alphaSt = analysisCache.alphaStats || computeOrbitalEnergyState(alpha.x, alpha.y, alpha.vx, alpha.vy);
-
-      const oppVx = bravo.vx || 0;
-      const oppVy = bravo.vy || 0;
-      const alphaThrustVec = getShipThrustVector(alpha);
-      const oppThrustVec = getShipThrustVector(bravo);
-
-      const oppSt = computeOrbitalEnergyState(xAU, yAU, oppVx, oppVy);
-      const deltaEnergy = oppSt.specificEnergy - alphaSt.specificEnergy;
-
-      const dx = xAU - alpha.x;
-      const dy = yAU - alpha.y;
-      const distAU = Math.hypot(dx, dy);
-
-      if (distAU < 0.05) {
-        return {
-          deltaEnergy: 0,
-          deltaTofSec: 0,
-          tAlphaToOpp: 0,
-          tOppToAlpha: 0,
-          score: 0,
-          status: 'CO-LOCATED'
-        };
-      }
-
-      const distM = distAU * AU_METERS;
-      const ux = dx / distAU;
-      const uy = dy / distAU;
-
-      const midG = evaluateGravityField((alpha.x + xAU) * 0.5, (alpha.y + yAU) * 0.5);
-      const gAlongAtoOpp = midG.ax * ux + midG.ay * uy;
-
-      // Project each ship's directional thrust vector along the engagement axis
-      const alphaThrustAlong = alphaThrustVec.ax * ux + alphaThrustVec.ay * uy;
-      const oppThrustAlong = -(oppThrustVec.ax * ux + oppThrustVec.ay * uy);
-
-      // Relative closing velocity and lateral crossing velocity along line-of-sight
-      const relVx = alpha.vx - oppVx;
-      const relVy = alpha.vy - oppVy;
-      const vClosingAtoOpp = relVx * ux + relVy * uy;
-      const vCross = Math.hypot(relVx - vClosingAtoOpp * ux, relVy - vClosingAtoOpp * uy);
-      const lateralPenaltySec = (vCross / SPECS.missileThrustAccel) * 0.65;
-
-      // Effective acceleration includes missile thrust (100x), gravity gradient, and directional ship thrust vectors
-      const aEffAtoOpp = Math.max(120, SPECS.missileThrustAccel + gAlongAtoOpp * 0.85 + (alphaThrustAlong - oppThrustAlong * 0.5));
-      const aEffOpptoA = Math.max(120, SPECS.missileThrustAccel - gAlongAtoOpp * 0.85 + (oppThrustAlong - alphaThrustAlong * 0.5));
-
-      const solveTof = (v0, aEff, d) => {
-        const disc = Math.max(0, v0 * v0 + 2 * aEff * d);
-        return (-v0 + Math.sqrt(disc)) / aEff;
-      };
-
-      const tAlphaToOpp = solveTof(vClosingAtoOpp, aEffAtoOpp, distM) + lateralPenaltySec;
-      const tOppToAlpha = solveTof(-vClosingAtoOpp, aEffOpptoA, distM) + lateralPenaltySec;
-      const deltaTofSec = tAlphaToOpp - tOppToAlpha;
-
-      const normTof = Math.tanh(deltaTofSec / 180.0);
-      const energyScale = Math.max(1e6, Math.abs(alphaSt.phi) * 0.35 + 5e7);
-      const normEnergy = Math.tanh(deltaEnergy / energyScale);
-
-      let score = 0;
-      if (state.advantageMode === 'tof') {
-        score = normTof;
-      } else if (state.advantageMode === 'energy') {
-        score = normEnergy;
-      } else {
-        score = 0.65 * normTof + 0.35 * normEnergy;
-      }
-
-      let status = 'PARITY ZONE';
-      if (score >= 0.16) {
-        status = deltaTofSec > 15 && deltaEnergy > 0
-          ? 'OPP. FIRST-HIT & ENERGY ADV.'
-          : deltaTofSec > 15
-            ? 'OPP. FIRST-HIT ADVANTAGE'
-            : 'OPP. VEL/ENERGY ADVANTAGE';
-      } else if (score <= -0.16) {
-        status = 'ALPHA VECTOR / ACCEL ADVANTAGE';
-      }
-
-      return {
-        deltaEnergy,
-        deltaTofSec,
-        tAlphaToOpp,
-        tOppToAlpha,
-        score,
-        status
-      };
-    }
-
-    function computeSpatialAdvantageField() {
-      const cols = 48;
-      const rows = 48;
-      const cellAU = SECTOR_AU / cols;
-      const grid = new Float32Array(cols * rows);
-
-      for (let r = 0; r < rows; r++) {
-        const yAU = HALF_SECTOR - (r + 0.5) * cellAU;
-        for (let c = 0; c < cols; c++) {
-          const xAU = -HALF_SECTOR + (c + 0.5) * cellAU;
-          const res = evaluateOpponentAdvantageAtPoint(xAU, yAU);
-          grid[r * cols + c] = res.score;
-        }
-      }
-
-      return { cols, rows, cellAU, grid };
-    }
-
-    /**
-     * ============================================================================
-     * GUIDED MISSILE DUEL & GRAVITY-WARPED RANGE ENVELOPES
-     * ============================================================================
-     */
-    function simulateGuidedMissile(launcher, target, maxTimeSec = 43200) {
-      const dt = Math.max(25, Math.min(120, Math.round(maxTimeSec / 600)));
-      const maxSteps = Math.ceil(maxTimeSec / dt);
-      const hitRadiusM = 0.08 * AU_METERS;
-
-      let mState = {
-        x: launcher.x * AU_METERS,
-        y: launcher.y * AU_METERS,
+    function simulateGuidedMissile(launcher, target, maxTimeSec = 43200, dt = 45, recordPoints = true) {
+      let cur = {
+        x: launcher.x,
+        y: launcher.y,
         vx: launcher.vx || 0,
         vy: launcher.vy || 0
       };
 
-      let tState = {
-        x: target.x * AU_METERS,
-        y: target.y * AU_METERS,
-        vx: target.vx || 0,
-        vy: target.vy || 0
-      };
+      const launchThrottle = launcher.throttle ?? 0;
+      const launchAngle = launcher.thrustAngleRad ?? 0;
+      const launchBoostAx = Math.cos(launchAngle) * SPECS.shipThrustAccel * launchThrottle;
+      const launchBoostAy = Math.sin(launchAngle) * SPECS.shipThrustAccel * launchThrottle;
 
-      const points = [{ x: launcher.x, y: launcher.y, t: 0 }];
-      let t = 0;
+      const tThr = target.throttle ?? 0;
+      const tAng = target.thrustAngleRad ?? 0;
+      const targetAx = Math.cos(tAng) * SPECS.shipThrustAccel * tThr;
+      const targetAy = Math.sin(tAng) * SPECS.shipThrustAccel * tThr;
 
-      for (let step = 0; step < maxSteps; step++) {
-        // Advance target along ballistic gravity trajectory
-        tState = rk4Step(tState, dt, (xM, yM) => {
-          const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
-          return { ax: g.ax, ay: g.ay };
-        });
+      const points = recordPoints ? [{ x: cur.x, y: cur.y }] : null;
+      const steps = Math.ceil(maxTimeSec / dt);
 
-        // Advance guided missile with Augmented Proportional Navigation + gravity compensation
-        mState = rk4Step(mState, dt, (xM, yM, vxM, vyM) => {
-          const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
-          const rx = tState.x - xM;
-          const ry = tState.y - yM;
-          const rDist = Math.max(1e5, Math.hypot(rx, ry));
-          const ux = rx / rDist;
-          const uy = ry / rDist;
+      for (let i = 1; i <= steps; i++) {
+        const t = i * dt;
 
-          const rvx = tState.vx - vxM;
-          const rvy = tState.vy - vyM;
-          const vClosing = -(rvx * ux + rvy * uy);
-          const tGo = Math.max(dt, rDist / Math.max(500, vClosing + 2000));
+        // Predict target position under its velocity + thrust vector
+        const tx = target.x + ((target.vx || 0) * t + 0.5 * targetAx * t * t) / AU_METERS;
+        const ty = target.y + ((target.vy || 0) * t + 0.5 * targetAy * t * t) / AU_METERS;
+        const tvx = (target.vx || 0) + targetAx * t;
+        const tvy = (target.vy || 0) + targetAy * t;
 
-          const cmdX = rx / (tGo * tGo) + (2.5 * rvx) / tGo - 0.35 * g.ax;
-          const cmdY = ry / (tGo * tGo) + (2.5 * rvy) / tGo - 0.35 * g.ay;
-          const cmdMag = Math.max(1e-6, Math.hypot(cmdX, cmdY));
-          // Launcher's active directional thrust contributes initial boost & terminal kinematic energy
-          const launcherThrust = getShipThrustVector(launcher);
-          const launcherAccelBoost = (launcherThrust.ax * ux + launcherThrust.ay * uy) * 0.5;
-          const effectiveMissileAccel = Math.max(80, SPECS.missileThrustAccel + launcherAccelBoost);
+        const dxM = (tx - cur.x) * AU_METERS;
+        const dyM = (ty - cur.y) * AU_METERS;
+        const distM = Math.hypot(dxM, dyM);
+        const distAU = distM / AU_METERS;
 
-          const thrustX = (cmdX / cmdMag) * effectiveMissileAccel;
-          const thrustY = (cmdY / cmdMag) * effectiveMissileAccel;
-
+        if (distAU <= SPECS.impactRadiusAU) {
+          if (points) points.push({ x: tx, y: ty });
           return {
-            ax: thrustX + g.ax,
-            ay: thrustY + g.ay
+            status: 'hit',
+            tof: t,
+            impactSpeed: Math.hypot(cur.vx - tvx, cur.vy - tvy),
+            impactPoint: { x: tx, y: ty },
+            points
           };
-        });
-
-        t += dt;
-        const xAU = mState.x / AU_METERS;
-        const yAU = mState.y / AU_METERS;
-
-        if (step % 3 === 0) {
-          points.push({ x: xAU, y: yAU, t });
         }
-        // Check planetary / stellar / event-horizon occlusion
+
+        // Check planetary / black-hole capture
         for (const b of state.bodies) {
-          const distBodyAU = Math.hypot(xAU - b.x, yAU - b.y);
-          const physicalCaptureAU = (b.radiusKm * 1000 * 8) / AU_METERS;
-          const captureAU = b.isBlackHole ? 0.22 : Math.max(0.08, physicalCaptureAU);
-          if (distBodyAU < captureAU) {
-            points.push({ x: xAU, y: yAU, t });
+          if (Math.hypot(cur.x - b.x, cur.y - b.y) <= (b.captureRadiusAU || 0.03)) {
+            if (points) points.push({ x: cur.x, y: cur.y });
             return {
-              outcome: 'occluded',
-              hit: false,
-              timeSec: t,
-              impactSpeed: Math.hypot(mState.vx, mState.vy),
+              status: 'occluded',
+              tof: t,
+              impactSpeed: Math.hypot(cur.vx, cur.vy),
+              impactPoint: { x: cur.x, y: cur.y },
               points
             };
           }
         }
 
-        // Check intercept
-        const distTargetM = Math.hypot(tState.x - mState.x, tState.y - mState.y);
-        if (distTargetM <= hitRadiusM) {
-          points.push({ x: tState.x / AU_METERS, y: tState.y / AU_METERS, t });
-          return {
-            outcome: 'hit',
-            hit: true,
-            timeSec: t,
-            impactSpeed: Math.hypot(mState.vx - tState.vx, mState.vy - tState.vy),
-            points
-          };
+        // Augmented Proportional Navigation + gravity compensation
+        const ux = distM > 1 ? dxM / distM : 1;
+        const uy = distM > 1 ? dyM / distM : 0;
+        const rvx = tvx - cur.vx;
+        const rvy = tvy - cur.vy;
+        const vClose = -(rvx * ux + rvy * uy);
+        const tGo = Math.max(dt, distM / Math.max(8000, vClose + 15000));
+
+        const desiredAx = (2 * (dxM + rvx * tGo)) / (tGo * tGo);
+        const desiredAy = (2 * (dyM + rvy * tGo)) / (tGo * tGo);
+
+        const field = evaluateGravityField(cur.x, cur.y);
+        let cmdAx = desiredAx - field.ax * 0.45;
+        let cmdAy = desiredAy - field.ay * 0.45;
+        const cmdMag = Math.hypot(cmdAx, cmdAy);
+
+        if (cmdMag > 1e-6) {
+          cmdAx = (cmdAx / cmdMag) * SPECS.missileThrustAccel;
+          cmdAy = (cmdAy / cmdMag) * SPECS.missileThrustAccel;
+        } else {
+          cmdAx = ux * SPECS.missileThrustAccel;
+          cmdAy = uy * SPECS.missileThrustAccel;
         }
 
-        // Out-of-bounds escape check
-        if (Math.abs(xAU) > HALF_SECTOR * 1.45 || Math.abs(yAU) > HALF_SECTOR * 1.45) {
-          return {
-            outcome: 'miss',
-            hit: false,
-            timeSec: t,
-            impactSpeed: Math.hypot(mState.vx, mState.vy),
-            points
-          };
+        // Initial launch-frame boost during first 120 seconds
+        const boostFactor = t <= 120 ? 1.0 : 0.0;
+        const totalThrustAx = cmdAx + launchBoostAx * boostFactor;
+        const totalThrustAy = cmdAy + launchBoostAy * boostFactor;
+
+        cur = rk4Step(cur, dt, (x, y) => {
+          const g = evaluateGravityField(x, y);
+          return { ax: g.ax + totalThrustAx, ay: g.ay + totalThrustAy };
+        });
+
+        if (points && (i % 2 === 0 || i === steps)) {
+          points.push({ x: cur.x, y: cur.y });
+        }
+
+        if (Math.abs(cur.x) > HALF_SECTOR * 2.5 || Math.abs(cur.y) > HALF_SECTOR * 2.5) {
+          break;
         }
       }
 
       return {
-        outcome: 'exhausted',
-        hit: false,
-        timeSec: maxTimeSec,
-        impactSpeed: Math.hypot(mState.vx, mState.vy),
+        status: 'miss',
+        tof: maxTimeSec,
+        impactSpeed: Math.hypot(cur.vx, cur.vy),
+        impactPoint: { x: cur.x, y: cur.y },
         points
       };
     }
 
-    function computeSimultaneousEngagement(alpha, bravo) {
-      const aToB = simulateGuidedMissile(alpha, bravo, state.dominance.maxEnduranceSec);
-      const bToA = simulateGuidedMissile(bravo, alpha, state.dominance.maxEnduranceSec);
+    function evaluateEngagement(alphaShip, bravoShip, maxTimeSec = 43200, dt = 45, recordPoints = true) {
+      const aToB = simulateGuidedMissile(alphaShip, bravoShip, maxTimeSec, dt, recordPoints);
+      const bToA = simulateGuidedMissile(bravoShip, alphaShip, maxTimeSec, dt, recordPoints);
 
       let winner = 'none';
-      let tStar = null;
-      let deltaT = 0;
+      let tStar = maxTimeSec;
+      let impactPoint = null;
+      let deltaT = 0; // Positive = Alpha hits first (Bravo ToF - Alpha ToF)
 
-      if (aToB.hit && bToA.hit) {
-        deltaT = bToA.timeSec - aToB.timeSec;
+      if (aToB.status === 'hit' && bToA.status === 'hit') {
+        deltaT = bToA.tof - aToB.tof;
         if (Math.abs(deltaT) <= 120) {
           winner = 'tie';
-          tStar = Math.min(aToB.timeSec, bToA.timeSec);
-        } else if (aToB.timeSec < bToA.timeSec) {
+          tStar = Math.min(aToB.tof, bToA.tof);
+          impactPoint = aToB.tof <= bToA.tof ? aToB.impactPoint : bToA.impactPoint;
+        } else if (aToB.tof < bToA.tof) {
           winner = 'alpha';
-          tStar = aToB.timeSec;
+          tStar = aToB.tof;
+          impactPoint = aToB.impactPoint;
         } else {
           winner = 'bravo';
-          tStar = bToA.timeSec;
+          tStar = bToA.tof;
+          impactPoint = bToA.impactPoint;
         }
-      } else if (aToB.hit) {
+      } else if (aToB.status === 'hit') {
         winner = 'alpha';
-        tStar = aToB.timeSec;
-      } else if (bToA.hit) {
+        tStar = aToB.tof;
+        impactPoint = aToB.impactPoint;
+        deltaT = maxTimeSec - aToB.tof;
+      } else if (bToA.status === 'hit') {
         winner = 'bravo';
-        tStar = bToA.timeSec;
+        tStar = bToA.tof;
+        impactPoint = bToA.impactPoint;
+        deltaT = -(maxTimeSec - bToA.tof);
       }
 
-      const clipPathAtTime = (pts, maxT) => {
-        if (!maxT) return pts;
-        const clipped = [];
-        for (const p of pts) {
-          if (p.t <= maxT) clipped.push(p);
-          else break;
-        }
-        return clipped.length ? clipped : pts.slice(0, 2);
+      const clipTrack = (pts, limitSec) => {
+        if (!pts || !recordPoints) return pts;
+        const maxIdx = Math.max(2, Math.min(pts.length, Math.ceil(limitSec / (dt * 2)) + 1));
+        return pts.slice(0, maxIdx);
       };
-
-      const aActive = winner !== 'none' ? clipPathAtTime(aToB.points, tStar) : aToB.points;
-      const bActive = winner !== 'none' ? clipPathAtTime(bToA.points, tStar) : bToA.points;
 
       return {
         aToB,
@@ -1281,47 +1159,195 @@
         winner,
         tStar,
         deltaT,
-        aActive,
-        bActive,
-        impactPoint: winner === 'alpha' ? aActive[aActive.length - 1] : winner === 'bravo' ? bActive[bActive.length - 1] : null
+        impactPoint,
+        aActive: recordPoints ? clipTrack(aToB.points, tStar) : null,
+        bActive: recordPoints ? clipTrack(bToA.points, tStar) : null
+      };
+    }
+
+    /**
+     * ============================================================================
+     * SPATIAL ADVANTAGE HEATMAP, WARPED ENVELOPES & PREDICTIVE TRAJECTORIES
+     * ============================================================================
+     */
+    function evaluateOpponentAdvantageAtPoint(xAU, yAU) {
+      const alpha = state.ships.alpha;
+      const bravo = state.ships.bravo;
+      const alphaStats = analysisCache.alphaStats || computeOrbitalEnergyState(alpha.x, alpha.y, alpha.vx, alpha.vy);
+
+      const candidateOpp = {
+        x: xAU,
+        y: yAU,
+        vx: bravo.vx,
+        vy: bravo.vy,
+        throttle: bravo.throttle,
+        thrustAngleRad: bravo.thrustAngleRad
+      };
+
+      const oppStats = computeOrbitalEnergyState(xAU, yAU, candidateOpp.vx, candidateOpp.vy);
+      const deltaEnergy = oppStats.specificEnergy - alphaStats.specificEnergy;
+
+      // Fast coarse ToF evaluation for spatial grid responsiveness
+      const eng = evaluateEngagement(alpha, candidateOpp, 28800, 180, false);
+      // deltaT > 0 means Alpha hits first; oppTofLead > 0 means Opponent hits first
+      const oppTofLead = -eng.deltaT;
+
+      let score = 0;
+      if (state.advantageMode === 'tof') {
+        score = oppTofLead / 900; // Normalized to 15-minute margin
+      } else if (state.advantageMode === 'energy') {
+        score = deltaEnergy / 5e7;
+      } else {
+        const tofTerm = Math.max(-1.5, Math.min(1.5, oppTofLead / 900));
+        const energyTerm = Math.max(-1.0, Math.min(1.0, deltaEnergy / 8e7));
+        score = 0.7 * tofTerm + 0.3 * energyTerm;
+      }
+
+      return {
+        deltaEnergy,
+        oppTofLead,
+        alphaTofLead: eng.deltaT,
+        score,
+        winner: eng.winner
+      };
+    }
+
+    function computeAdvantageGrid() {
+      const res = 48; // 0.0625 AU per cell across 3.0 x 3.0 AU (sharper than 0.1 AU)
+      const cells = [];
+      const step = SECTOR_AU / res;
+      for (let iy = 0; iy < res; iy++) {
+        const y = -HALF_SECTOR + (iy + 0.5) * step;
+        for (let ix = 0; ix < res; ix++) {
+          const x = -HALF_SECTOR + (ix + 0.5) * step;
+          const resPt = evaluateOpponentAdvantageAtPoint(x, y);
+          cells.push({ x, y, step, ...resPt });
+        }
+      }
+      return { res, step, cells };
+    }
+
+    function computeDominanceGrid() {
+      const res = state.dominance.resolution;
+      const step = SECTOR_AU / res;
+      const probeKey = state.dominance.probeShip;
+      const fixedKey = probeKey === 'bravo' ? 'alpha' : 'bravo';
+      const fixedShip = state.ships[fixedKey];
+      const probeTemplate = state.ships[probeKey];
+
+      let alphaCount = 0;
+      let bravoCount = 0;
+      let tieCount = 0;
+      let pocketCount = 0;
+      let occludeCount = 0;
+      let missCount = 0;
+
+      const cells = [];
+      for (let iy = 0; iy < res; iy++) {
+        const y = -HALF_SECTOR + (iy + 0.5) * step;
+        for (let ix = 0; ix < res; ix++) {
+          const x = -HALF_SECTOR + (ix + 0.5) * step;
+          const probeShip = { ...probeTemplate, x, y };
+          const aShip = probeKey === 'alpha' ? probeShip : fixedShip;
+          const bShip = probeKey === 'bravo' ? probeShip : fixedShip;
+
+          const eng = evaluateEngagement(aShip, bShip, state.dominance.maxEnduranceSec, 200, false);
+          let category = 'miss';
+
+          if (eng.aToB.status === 'occluded' || eng.bToA.status === 'occluded') {
+            category = 'occluded';
+            occludeCount++;
+          } else if (eng.winner === 'tie') {
+            category = 'tie';
+            tieCount++;
+          } else if (eng.winner === 'alpha') {
+            const aPot = evaluateGravityField(aShip.x, aShip.y).phi;
+            const bPot = evaluateGravityField(bShip.x, bShip.y).phi;
+            if (aPot < bPot && state.bodies.length > 0 && Math.abs(eng.deltaT) < 600) {
+              category = 'pocket';
+              pocketCount++;
+            } else {
+              category = 'alpha';
+              alphaCount++;
+            }
+          } else if (eng.winner === 'bravo') {
+            const aPot = evaluateGravityField(aShip.x, aShip.y).phi;
+            const bPot = evaluateGravityField(bShip.x, bShip.y).phi;
+            if (bPot < aPot && state.bodies.length > 0 && Math.abs(eng.deltaT) < 600) {
+              category = 'pocket';
+              pocketCount++;
+            } else {
+              category = 'bravo';
+              bravoCount++;
+            }
+          } else {
+            missCount++;
+          }
+
+          cells.push({ x, y, step, category });
+        }
+      }
+
+      const total = Math.max(1, cells.length);
+      return {
+        res,
+        step,
+        cells,
+        stats: {
+          alphaPct: ((alphaCount / total) * 100).toFixed(1),
+          bravoPct: ((bravoCount / total) * 100).toFixed(1),
+          tiePct: ((tieCount / total) * 100).toFixed(1),
+          pocketPct: ((pocketCount / total) * 100).toFixed(1),
+          occludePct: ((occludeCount / total) * 100).toFixed(1),
+          missPct: ((missCount / total) * 100).toFixed(1)
+        }
       };
     }
 
     function computeWarpedRangeEnvelope(ship, durationSec) {
-      const rays = 64;
-      const dt = Math.max(25, durationSec / 40);
-      const steps = Math.ceil(durationSec / dt);
+      const rays = 48;
+      const subSteps = 16;
+      const dt = durationSec / subSteps;
       const polygon = [];
-      const shipThrust = getShipThrustVector(ship);
+
+      const throttle = ship.throttle ?? 0;
+      const tAng = ship.thrustAngleRad ?? 0;
+      const shipAx = Math.cos(tAng) * SPECS.shipThrustAccel * throttle;
+      const shipAy = Math.sin(tAng) * SPECS.shipThrustAccel * throttle;
 
       for (let i = 0; i < rays; i++) {
         const theta = (i / rays) * Math.PI * 2;
         const dirX = Math.cos(theta);
         const dirY = Math.sin(theta);
-        const alignedBoost = (shipThrust.ax * dirX + shipThrust.ay * dirY) * 0.5;
-        const totalAccel = Math.max(60, SPECS.missileThrustAccel + alignedBoost);
 
-        let st = {
-          x: ship.x * AU_METERS,
-          y: ship.y * AU_METERS,
-          vx: ship.vx,
-          vy: ship.vy
+        let cur = {
+          x: ship.x,
+          y: ship.y,
+          vx: ship.vx || 0,
+          vy: ship.vy || 0
         };
 
-        for (let s = 0; s < steps; s++) {
-          st = rk4Step(st, dt, (xM, yM) => {
-            const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
+        for (let s = 0; s < subSteps; s++) {
+          const boost = s === 0 ? 1.0 : 0.0;
+          cur = rk4Step(cur, dt, (x, y) => {
+            const g = evaluateGravityField(x, y);
             return {
-              ax: dirX * totalAccel + g.ax,
-              ay: dirY * totalAccel + g.ay
+              ax: g.ax + dirX * SPECS.missileThrustAccel + shipAx * boost,
+              ay: g.ay + dirY * SPECS.missileThrustAccel + shipAy * boost
             };
           });
+
+          let captured = false;
+          for (const b of state.bodies) {
+            if (Math.hypot(cur.x - b.x, cur.y - b.y) <= (b.captureRadiusAU || 0.03)) {
+              captured = true;
+              break;
+            }
+          }
+          if (captured) break;
         }
 
-        polygon.push({
-          x: st.x / AU_METERS,
-          y: st.y / AU_METERS
-        });
+        polygon.push({ x: cur.x, y: cur.y });
       }
 
       return polygon;
@@ -1329,52 +1355,41 @@
 
     function computePredictiveTrajectory(ship) {
       if (!state.horizons.length) return { arc: [], markers: [] };
-      const sortedHorizons = [...state.horizons].sort((a, b) => a - b);
-      const maxHorizon = sortedHorizons[sortedHorizons.length - 1];
-      const subSteps = Math.min(360, Math.max(80, Math.ceil(maxHorizon / 240)));
-      const dt = maxHorizon / subSteps;
+      const maxH = Math.max(...state.horizons);
+      const dt = maxH > 28800 ? 180 : 60;
+      const steps = Math.ceil(maxH / dt);
+      const sampleStride = Math.max(1, Math.floor(steps / 120));
 
-      const shipThrust = getShipThrustVector(ship);
-      const thrustDirX = Math.cos(shipThrust.ang);
-      const thrustDirY = Math.sin(shipThrust.ang);
-      const activeShipAccel = shipThrust.mag;
+      const throttle = ship.throttle ?? 0;
+      const tAng = ship.thrustAngleRad ?? 0;
+      const thrustAx = Math.cos(tAng) * SPECS.shipThrustAccel * throttle;
+      const thrustAy = Math.sin(tAng) * SPECS.shipThrustAccel * throttle;
 
-      let st = {
-        x: ship.x * AU_METERS,
-        y: ship.y * AU_METERS,
-        vx: ship.vx,
-        vy: ship.vy
-      };
-
-      const arc = [{ x: ship.x, y: ship.y }];
+      let cur = { x: ship.x, y: ship.y, vx: ship.vx || 0, vy: ship.vy || 0 };
+      const arc = [{ x: cur.x, y: cur.y }];
       const markers = [];
+      const sortedHorizons = [...state.horizons].sort((a, b) => a - b);
       let nextIdx = 0;
 
-      for (let s = 1; s <= subSteps; s++) {
-        st = rk4Step(st, dt, (xM, yM) => {
-          const g = evaluateGravityField(xM / AU_METERS, yM / AU_METERS);
-          return {
-            ax: g.ax + thrustDirX * activeShipAccel,
-            ay: g.ay + thrustDirY * activeShipAccel
-          };
+      for (let i = 1; i <= steps; i++) {
+        const t = i * dt;
+        cur = rk4Step(cur, dt, (x, y) => {
+          const g = evaluateGravityField(x, y);
+          return { ax: g.ax + thrustAx, ay: g.ay + thrustAy };
         });
 
-        const tNow = s * dt;
-        const xAU = st.x / AU_METERS;
-        const yAU = st.y / AU_METERS;
-        if (s % 2 === 0 || s === subSteps) {
-          arc.push({ x: xAU, y: yAU });
+        if (i % sampleStride === 0 || i === steps) {
+          arc.push({ x: cur.x, y: cur.y });
         }
 
-        while (nextIdx < sortedHorizons.length && tNow >= sortedHorizons[nextIdx] - dt * 0.5) {
+        while (nextIdx < sortedHorizons.length && t >= sortedHorizons[nextIdx]) {
           const hSec = sortedHorizons[nextIdx];
-          const bubbleRadiusAU = (0.5 * Math.max(1.5, activeShipAccel) * Math.min(hSec, 7200) * Math.min(hSec, 7200)) / AU_METERS;
+          const bubbleRadiusAU = (0.5 * SPECS.shipThrustAccel * hSec * hSec) / AU_METERS;
           markers.push({
-            horizonSec: hSec,
+            x: cur.x,
+            y: cur.y,
             label: formatHorizonLabel(hSec),
-            x: xAU,
-            y: yAU,
-            bubbleRadiusAU: Math.min(1.6, bubbleRadiusAU)
+            bubbleRadiusAU: Math.min(2.5, bubbleRadiusAU)
           });
           nextIdx++;
         }
@@ -1391,18 +1406,19 @@
         { name: 'SE', x: HALF_SECTOR, y: -HALF_SECTOR }
       ];
 
-      return corners.map((c, idx) => {
-        let target = state.ships.alpha;
-        let color = '#a855f7';
+      const originDummy = { x: 0, y: 0, vx: 0, vy: 0, throttle: 0, thrustAngleRad: 0 };
 
-        if (state.cornerTargetMode === 'bravo') {
+      return corners.map(c => {
+        let target = originDummy;
+        let color = '#c084fc';
+        if (state.cornerTargetMode === 'alpha') {
+          target = state.ships.alpha;
+          color = '#22d3ee';
+        } else if (state.cornerTargetMode === 'bravo') {
           target = state.ships.bravo;
           color = '#fb923c';
-        } else if (state.cornerTargetMode === 'center') {
-          target = { x: 0, y: 0, vx: 0, vy: 0 };
-          color = '#c084fc';
         } else if (state.cornerTargetMode === 'split') {
-          if (idx === 0 || idx === 2) {
+          if (c.name === 'NW' || c.name === 'SW') {
             target = state.ships.bravo;
             color = '#fb923c';
           } else {
@@ -1410,61 +1426,15 @@
             color = '#22d3ee';
           }
         }
-
-        const sim = simulateGuidedMissile({ x: c.x, y: c.y, vx: 0, vy: 0 }, target, Math.max(43200, state.dominance.maxEnduranceSec));
-        return { corner: c.name, color, sim };
+        const launcher = { x: c.x, y: c.y, vx: 0, vy: 0, throttle: 0, thrustAngleRad: 0 };
+        const sim = simulateGuidedMissile(launcher, target, 43200, 90, true);
+        return { corner: c, target, color, sim };
       });
-    }
-
-    function computeDominanceGrid() {
-      const res = state.dominance.resolution;
-      const stepAU = SECTOR_AU / res;
-      const cells = [];
-      let counts = { alpha: 0, bravo: 0, tie: 0, inversion: 0, occlusion: 0, exhaustion: 0 };
-
-      for (let r = 0; r < res; r++) {
-        const y = HALF_SECTOR - (r + 0.5) * stepAU;
-        for (let c = 0; c < res; c++) {
-          const x = -HALF_SECTOR + (c + 0.5) * stepAU;
-          const probeA = state.dominance.probeShip === 'alpha'
-            ? { ...state.ships.alpha, x, y }
-            : state.ships.alpha;
-          const probeB = state.dominance.probeShip === 'bravo'
-            ? { ...state.ships.bravo, x, y }
-            : state.ships.bravo;
-
-          const duel = computeSimultaneousEngagement(probeA, probeB);
-          let regime = 'exhaustion';
-
-          if (duel.aToB.outcome === 'occluded' || duel.bToA.outcome === 'occluded') {
-            regime = 'occlusion';
-          } else if (duel.winner === 'tie') {
-            regime = 'tie';
-          } else if (duel.winner === 'alpha') {
-            regime = 'alpha';
-          } else if (duel.winner === 'bravo') {
-            regime = 'bravo';
-          }
-
-          counts[regime]++;
-          cells.push({ x, y, regime });
-        }
-      }
-
-      const total = cells.length || 1;
-      document.getElementById('statAlphaPct').textContent = `${((counts.alpha / total) * 100).toFixed(1)}%`;
-      document.getElementById('statBravoPct').textContent = `${((counts.bravo / total) * 100).toFixed(1)}%`;
-      document.getElementById('statTiePct').textContent = `${((counts.tie / total) * 100).toFixed(1)}%`;
-      document.getElementById('statPocketPct').textContent = `${((counts.inversion / total) * 100).toFixed(1)}%`;
-      document.getElementById('statOccludePct').textContent = `${((counts.occlusion / total) * 100).toFixed(1)}%`;
-      document.getElementById('statMissPct').textContent = `${((counts.exhaustion / total) * 100).toFixed(1)}%`;
-
-      return { stepAU, cells };
     }
 
     /**
      * ============================================================================
-     * MASTER EVENT-DRIVEN RECALCULATION & UI TELEMETRY UPDATE
+     * MASTER RECALCULATION & UI TELEMETRY SYNC
      * ============================================================================
      */
     function recalculateAll() {
@@ -1473,101 +1443,92 @@
 
       analysisCache.alphaStats = computeOrbitalEnergyState(alpha.x, alpha.y, alpha.vx, alpha.vy);
       analysisCache.bravoStats = computeOrbitalEnergyState(bravo.x, bravo.y, bravo.vx, bravo.vy);
+      analysisCache.engagement = evaluateEngagement(alpha, bravo, state.dominance.maxEnduranceSec, 45, true);
 
-      if (state.layers.advantageMap) {
-        analysisCache.advantageField = computeSpatialAdvantageField();
-      }
+      analysisCache.advantageGrid = state.layers.advantageMap ? computeAdvantageGrid() : null;
+      analysisCache.dominanceGrid = state.layers.dominanceMap ? computeDominanceGrid() : null;
+      analysisCache.alphaEnvelope = state.layers.envelopes ? computeWarpedRangeEnvelope(alpha, state.envelopeWindowSec) : null;
+      analysisCache.bravoEnvelope = state.layers.envelopes && state.layers.showBravo ? computeWarpedRangeEnvelope(bravo, state.envelopeWindowSec) : null;
+      analysisCache.alphaPred = state.layers.predictive ? computePredictiveTrajectory(alpha) : null;
+      analysisCache.bravoPred = state.layers.predictive && state.layers.showBravo ? computePredictiveTrajectory(bravo) : null;
+      analysisCache.cornerSalvos = state.layers.cornerMissiles ? computeCornerSalvos() : null;
 
-      if (state.layers.dominanceMap) {
-        analysisCache.dominanceGrid = computeDominanceGrid();
-      }
-
-      analysisCache.engagement = computeSimultaneousEngagement(alpha, bravo);
-      analysisCache.alphaEnvelope = computeWarpedRangeEnvelope(alpha, state.envelopeWindowSec);
-      analysisCache.bravoEnvelope = computeWarpedRangeEnvelope(bravo, state.envelopeWindowSec);
-      analysisCache.alphaPredictions = computePredictiveTrajectory(alpha);
-      analysisCache.bravoPredictions = computePredictiveTrajectory(bravo);
-      analysisCache.cornerPaths = computeCornerSalvos();
-
-      updateSidebarTelemetry();
+      updateTelemetryUI();
       renderCanvas();
     }
 
-    function updateSidebarTelemetry() {
+    function updateTelemetryUI() {
       const alpha = state.ships.alpha;
       const bravo = state.ships.bravo;
       const aSt = analysisCache.alphaStats;
       const bSt = analysisCache.bravoStats;
       const eng = analysisCache.engagement;
 
-      document.getElementById('alphaPosLabel').textContent = `(${alpha.x.toFixed(1)}, ${alpha.y.toFixed(1)})`;
-      document.getElementById('bravoPosLabel').textContent = `(${bravo.x.toFixed(1)}, ${bravo.y.toFixed(1)})`;
+      document.getElementById('alphaPosLabel').textContent = `(${alpha.x.toFixed(3)}, ${alpha.y.toFixed(3)})`;
+      document.getElementById('bravoPosLabel').textContent = `(${bravo.x.toFixed(3)}, ${bravo.y.toFixed(3)})`;
 
       document.getElementById('alphaEnergy').textContent = formatEnergy(aSt.specificEnergy);
       document.getElementById('alphaPot').textContent = formatEnergy(aSt.phi);
-      document.getElementById('alphaToF').textContent = eng.aToB.hit ? formatDuration(eng.aToB.timeSec) : eng.aToB.outcome.toUpperCase();
-      document.getElementById('alphaImpactV').textContent = eng.aToB.hit ? `${(eng.aToB.impactSpeed / 1000).toFixed(1)} km/s` : '--';
+      document.getElementById('alphaToF').textContent = eng.aToB.status === 'hit' ? `HIT ${formatDuration(eng.aToB.tof)}` : eng.aToB.status.toUpperCase();
+      document.getElementById('alphaImpactV').textContent = eng.aToB.status === 'hit' ? `${(eng.aToB.impactSpeed / 1000).toFixed(1)} km/s` : '--';
 
       document.getElementById('bravoEnergy').textContent = formatEnergy(bSt.specificEnergy);
       document.getElementById('bravoPot').textContent = formatEnergy(bSt.phi);
-      document.getElementById('bravoToF').textContent = eng.bToA.hit ? formatDuration(eng.bToA.timeSec) : eng.bToA.outcome.toUpperCase();
-      document.getElementById('bravoImpactV').textContent = eng.bToA.hit ? `${(eng.bToA.impactSpeed / 1000).toFixed(1)} km/s` : '--';
+      document.getElementById('bravoToF').textContent = eng.bToA.status === 'hit' ? `HIT ${formatDuration(eng.bToA.tof)}` : eng.bToA.status.toUpperCase();
+      document.getElementById('bravoImpactV').textContent = eng.bToA.status === 'hit' ? `${(eng.bToA.impactSpeed / 1000).toFixed(1)} km/s` : '--';
 
       document.getElementById('alphaSpeedReadout').textContent = `${(aSt.speed / 1000).toFixed(2)} km/s`;
       document.getElementById('alphaVescReadout').textContent = `${(aSt.vEsc / 1000).toFixed(2)} km/s`;
       document.getElementById('bravoSpeedReadout').textContent = `${(bSt.speed / 1000).toFixed(2)} km/s`;
       document.getElementById('bravoVescReadout').textContent = `${(bSt.vEsc / 1000).toFixed(2)} km/s`;
 
-      // Evaluate Opponent Advantage at Bravo's location using Opponent's Velocity & Acceleration
-      const oppAtBravo = evaluateOpponentAdvantageAtPoint(bravo.x, bravo.y);
       const badge = document.getElementById('verdictBadge');
       const summary = document.getElementById('verdictSummary');
-      const oppSpeedKmS = (bSt.speed / 1000).toFixed(1);
-      const oppAccelMS2 = (SPECS.shipThrustAccel * (bravo.throttle ?? 1.0)).toFixed(2);
+      const leadMins = (Math.abs(eng.deltaT) / 60).toFixed(1);
 
-      if (oppAtBravo.score >= 0.16) {
-        badge.textContent = 'OPPONENT ADVANTAGE';
-        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40';
-        summary.innerHTML = `At Bravo's location, an opponent (${oppSpeedKmS} km/s, ${oppAccelMS2} m/s²) holds a <strong class="text-amber-300">${formatEnergy(oppAtBravo.deltaEnergy)}</strong> energy edge and its missile will hit <strong class="text-rose-300">${Math.abs(oppAtBravo.deltaTofSec / 60).toFixed(1)} min sooner</strong> than Alpha's will hit it.`;
-      } else if (oppAtBravo.score <= -0.16) {
-        badge.textContent = 'ALPHA ADVANTAGE';
-        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40';
-        summary.innerHTML = `Due to gravity-well height, velocity, and thrust, Ship Alpha's missile will hit <strong class="text-cyan-300">${Math.abs(oppAtBravo.deltaTofSec / 60).toFixed(1)} min sooner</strong> than the opposing ship (${oppSpeedKmS} km/s, ${oppAccelMS2} m/s²) at Bravo's sector will hit it.`;
+      if (eng.winner === 'alpha') {
+        badge.textContent = 'ALPHA FIRST-STRIKE LEAD';
+        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        summary.innerHTML = `Ship Alpha's gravity-well height, velocity, and thrust vector ensure its missile <strong class="text-cyan-300">will hit ${leadMins} minutes sooner</strong> than Bravo's missile will hit it.`;
+      } else if (eng.winner === 'bravo') {
+        badge.textContent = 'BRAVO FIRST-STRIKE LEAD';
+        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/40';
+        summary.innerHTML = `Test Bravo's position, velocity, and thrust vector ensure its missile <strong class="text-orange-300">will hit ${leadMins} minutes sooner</strong> than Ship Alpha's missile will hit it.`;
+      } else if (eng.winner === 'tie') {
+        badge.textContent = 'MUTUAL-KILL PARITY';
+        badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40';
+        summary.innerHTML = `Both ships sit near the mutual-kill separatrix (|Δt| = ${leadMins} min): simultaneous launches impact within 2 minutes of each other.`;
       } else {
-        badge.textContent = 'TACTICAL PARITY';
+        badge.textContent = 'NO INTERCEPT';
         badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
-        summary.textContent = `Red rose zones show all sector positions where an opposing ship (${oppSpeedKmS} km/s, ${oppAccelMS2} m/s²) gains first-strike or orbital energy superiority over Ship Alpha.`;
+        summary.textContent = 'Neither missile achieves a clean intercept within the active burn window due to planetary occlusion or extreme escape velocity.';
+      }
+
+      if (analysisCache.dominanceGrid) {
+        const st = analysisCache.dominanceGrid.stats;
+        document.getElementById('statAlphaPct').textContent = `${st.alphaPct}%`;
+        document.getElementById('statBravoPct').textContent = `${st.bravoPct}%`;
+        document.getElementById('statTiePct').textContent = `${st.tiePct}%`;
+        document.getElementById('statPocketPct').textContent = `${st.pocketPct}%`;
+        document.getElementById('statOccludePct').textContent = `${st.occludePct}%`;
+        document.getElementById('statMissPct').textContent = `${st.missPct}%`;
       }
     }
 
     /**
      * ============================================================================
-     * CANVAS RENDERING ENGINE (STATIC SNAPSHOT)
+     * 2D CANVAS RENDERING PIPELINE
      * ============================================================================
      */
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvasWidth = rect.width;
-      canvasHeight = rect.height;
-      dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(canvasWidth * dpr);
-      canvas.height = Math.floor(canvasHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      renderCanvas();
-    }
-
     function renderCanvas() {
-      if (!canvasWidth || !canvasHeight) return;
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-      drawGravitationalWellShading();
-
-      if (state.layers.advantageMap && analysisCache.advantageField) {
-        drawSpatialAdvantageField(analysisCache.advantageField);
-      }
+      ctx.fillStyle = '#060a10';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
       if (state.layers.dominanceMap && analysisCache.dominanceGrid) {
-        drawDominanceGrid(analysisCache.dominanceGrid);
+        drawDominanceOverlay(analysisCache.dominanceGrid);
+      } else if (state.layers.advantageMap && analysisCache.advantageGrid) {
+        drawAdvantageOverlay(analysisCache.advantageGrid);
       }
 
       if (state.layers.fieldGrid) {
@@ -1579,21 +1540,25 @@
       drawSectorBoundary();
 
       if (state.layers.envelopes) {
-        drawWarpedEnvelope(analysisCache.alphaEnvelope, 'rgba(34, 211, 238, 0.08)', 'rgba(34, 211, 238, 0.55)');
-        if (state.layers.showBravo) {
-          drawWarpedEnvelope(analysisCache.bravoEnvelope, 'rgba(251, 146, 60, 0.07)', 'rgba(251, 146, 60, 0.5)');
+        if (analysisCache.alphaEnvelope) {
+          drawWarpedEnvelope(analysisCache.alphaEnvelope, 'rgba(34, 211, 238, 0.08)', 'rgba(34, 211, 238, 0.45)');
+        }
+        if (state.layers.showBravo && analysisCache.bravoEnvelope) {
+          drawWarpedEnvelope(analysisCache.bravoEnvelope, 'rgba(251, 146, 60, 0.08)', 'rgba(251, 146, 60, 0.45)');
         }
       }
 
       if (state.layers.predictive) {
-        drawPredictiveGraph(state.ships.alpha, analysisCache.alphaPredictions, '#22d3ee');
-        if (state.layers.showBravo) {
-          drawPredictiveGraph(state.ships.bravo, analysisCache.bravoPredictions, '#fb923c');
+        if (analysisCache.alphaPred) {
+          drawPredictiveGraph(state.ships.alpha, analysisCache.alphaPred, '#22d3ee');
+        }
+        if (state.layers.showBravo && analysisCache.bravoPred) {
+          drawPredictiveGraph(state.ships.bravo, analysisCache.bravoPred, '#fb923c');
         }
       }
 
-      if (state.layers.cornerMissiles) {
-        drawCornerSalvos(analysisCache.cornerPaths);
+      if (state.layers.cornerMissiles && analysisCache.cornerSalvos) {
+        drawCornerSalvos(analysisCache.cornerSalvos);
       }
 
       if (state.layers.shipMissiles && state.layers.showBravo && analysisCache.engagement) {
@@ -1611,121 +1576,47 @@
       }
     }
 
-    function drawGravitationalWellShading() {
-      if (!state.bodies.length) return;
+    function drawAdvantageOverlay(grid) {
       ctx.save();
-      for (const b of state.bodies) {
-        const s = auToScreen(b.x, b.y);
-        const massScale = Math.max(1.0, (Math.log10(Math.max(1e20, b.mass)) - 22) * 0.85);
-        const radiusPx = Math.max(55, getBasePixelsPerAU() * state.zoom * 1.8 * massScale);
-        const grad = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, radiusPx);
-        if (b.isBlackHole) {
-          grad.addColorStop(0, 'rgba(217, 70, 239, 0.34)');
-          grad.addColorStop(0.45, 'rgba(126, 34, 206, 0.12)');
-          grad.addColorStop(1, 'rgba(6, 10, 16, 0)');
-        } else if (b.isStar) {
-          grad.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
-          grad.addColorStop(0.5, 'rgba(249, 115, 22, 0.08)');
-          grad.addColorStop(1, 'rgba(6, 10, 16, 0)');
-        } else {
-          grad.addColorStop(0, 'rgba(99, 102, 241, 0.22)');
-          grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.06)');
-          grad.addColorStop(1, 'rgba(6, 10, 16, 0)');
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, radiusPx, 0, Math.PI * 2);
-        ctx.fill();
+      for (const c of grid.cells) {
+        if (Math.abs(c.score) < 0.08) continue;
+        const tl = auToScreen(c.x - c.step * 0.5, c.y + c.step * 0.5);
+        const br = auToScreen(c.x + c.step * 0.5, c.y - c.step * 0.5);
+        const alpha = Math.min(0.32, Math.abs(c.score) * 0.24);
+        ctx.fillStyle = c.score > 0
+          ? `rgba(244, 63, 94, ${alpha.toFixed(3)})`
+          : `rgba(34, 211, 238, ${(alpha * 0.7).toFixed(3)})`;
+        ctx.fillRect(tl.x, tl.y, br.x - tl.x + 0.5, br.y - tl.y + 0.5);
       }
       ctx.restore();
     }
 
-    function drawSpatialAdvantageField(field) {
-      const { cols, rows, cellAU, grid } = field;
-      ctx.save();
-
-      for (let r = 0; r < rows; r++) {
-        const yAU = HALF_SECTOR - (r + 0.5) * cellAU;
-        for (let c = 0; c < cols; c++) {
-          const score = grid[r * cols + c];
-          if (Math.abs(score) < 0.08) continue;
-
-          const xAU = -HALF_SECTOR + (c + 0.5) * cellAU;
-          const tl = auToScreen(xAU - cellAU * 0.5, yAU + cellAU * 0.5);
-          const br = auToScreen(xAU + cellAU * 0.5, yAU - cellAU * 0.5);
-          const intensity = Math.min(1, (Math.abs(score) - 0.08) / 0.72);
-
-          if (score > 0) {
-            ctx.fillStyle = `rgba(244, 63, 94, ${(0.08 + intensity * 0.28).toFixed(3)})`;
-          } else {
-            ctx.fillStyle = `rgba(34, 211, 238, ${(0.05 + intensity * 0.16).toFixed(3)})`;
-          }
-          ctx.fillRect(tl.x, tl.y, br.x - tl.x + 0.6, br.y - tl.y + 0.6);
-        }
-      }
-
-      // Draw crisp iso-contour boundary at score = +0.16 (Opposing Ship Advantage threshold)
-      ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 4]);
-      const thresh = 0.16;
-
-      for (let r = 0; r < rows - 1; r++) {
-        for (let c = 0; c < cols - 1; c++) {
-          const v00 = grid[r * cols + c];
-          const v10 = grid[r * cols + c + 1];
-          const v01 = grid[(r + 1) * cols + c];
-
-          const x0 = -HALF_SECTOR + (c + 0.5) * cellAU;
-          const y0 = HALF_SECTOR - (r + 0.5) * cellAU;
-
-          if ((v00 >= thresh) !== (v10 >= thresh)) {
-            const p1 = auToScreen(x0 + cellAU * 0.5, y0 - cellAU * 0.5);
-            const p2 = auToScreen(x0 + cellAU * 0.5, y0 + cellAU * 0.5);
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-          }
-
-          if ((v00 >= thresh) !== (v01 >= thresh)) {
-            const p1 = auToScreen(x0 - cellAU * 0.5, y0 - cellAU * 0.5);
-            const p2 = auToScreen(x0 + cellAU * 0.5, y0 - cellAU * 0.5);
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      ctx.restore();
-    }
-
-    function drawDominanceGrid(dom) {
-      const { stepAU, cells } = dom;
-      const colorMap = {
-        alpha: 'rgba(34, 211, 238, 0.22)',
-        bravo: 'rgba(251, 146, 60, 0.22)',
+    function drawDominanceOverlay(grid) {
+      const palette = {
+        alpha: 'rgba(34, 211, 238, 0.24)',
+        bravo: 'rgba(251, 146, 60, 0.24)',
         tie: 'rgba(217, 70, 239, 0.45)',
-        inversion: 'rgba(52, 211, 153, 0.42)',
-        occlusion: 'rgba(244, 63, 94, 0.38)',
-        exhaustion: 'rgba(15, 23, 42, 0.35)'
+        pocket: 'rgba(52, 211, 153, 0.36)',
+        occluded: 'rgba(244, 63, 94, 0.32)',
+        miss: 'rgba(30, 41, 59, 0.22)'
       };
       ctx.save();
-      for (const cell of cells) {
-        const tl = auToScreen(cell.x - stepAU * 0.5, cell.y + stepAU * 0.5);
-        const br = auToScreen(cell.x + stepAU * 0.5, cell.y - stepAU * 0.5);
-        ctx.fillStyle = colorMap[cell.regime] || 'transparent';
+      for (const c of grid.cells) {
+        const tl = auToScreen(c.x - c.step * 0.5, c.y + c.step * 0.5);
+        const br = auToScreen(c.x + c.step * 0.5, c.y - c.step * 0.5);
+        ctx.fillStyle = palette[c.category] || palette.miss;
         ctx.fillRect(tl.x, tl.y, br.x - tl.x + 0.5, br.y - tl.y + 0.5);
       }
       ctx.restore();
     }
 
     function drawDistortedGravityGrid() {
-      const steps = 20;
-      const stepAU = SECTOR_AU / steps;
-      const warpFactor = state.bodies.length ? 0.65 : 0;
+      // 120 x 120 grid subdivisions = exact 0.025 AU minor boxes (4x sharper than 0.1 AU) across 3.0 x 3.0 AU
+      const steps = 120;
+      const stepAU = 0.025;
+      const pxPerMinor = getBasePixelsPerAU() * state.zoom * stepAU;
+      const stride = pxPerMinor >= 6 ? 1 : (pxPerMinor >= 3 ? 2 : 4);
+      const warpFactor = state.bodies.length ? 0.12 : 0;
 
       const warpPoint = (xAU, yAU) => {
         if (!state.bodies.length) return auToScreen(xAU, yAU);
@@ -1736,23 +1627,38 @@
           const dy = b.y - yAU;
           const dist = Math.hypot(dx, dy);
           const massWeight = Math.max(0.2, (Math.log10(Math.max(1e20, b.mass)) - 20.0) / 5.0);
-          const pull = (warpFactor * massWeight * Math.max(0.4, state.gravExponent / 2.5)) / (dist * dist + 4.5);
-          dxTot += dx * Math.min(0.45, pull);
-          dyTot += dy * Math.min(0.45, pull);
+          const pull = (warpFactor * massWeight * Math.max(0.4, state.gravExponent / 2.5)) / (dist * dist + 0.08);
+          dxTot += dx * Math.min(0.18, pull);
+          dyTot += dy * Math.min(0.18, pull);
         }
         return auToScreen(xAU + dxTot, yAU + dyTot);
       };
 
       ctx.save();
-      for (let i = 0; i <= steps; i++) {
-        const coord = -HALF_SECTOR + i * stepAU;
-        const isMajor = Math.abs(coord % 10) < 1e-4;
-        ctx.strokeStyle = isMajor ? 'rgba(99, 102, 241, 0.28)' : 'rgba(30, 45, 72, 0.36)';
-        ctx.lineWidth = isMajor ? 1.15 : 0.8;
+      const segs = 48;
+      for (let i = 0; i <= steps; i += stride) {
+        const coord = Number((-HALF_SECTOR + i * stepAU).toFixed(4));
+        const isAxis = Math.abs(coord) < 1e-5;
+        const isMajor = i % 20 === 0;      // 0.50 AU major lines
+        const isTenth = i % 4 === 0 && !isMajor; // 0.10 AU lines
+
+        if (isAxis) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+          ctx.lineWidth = 1.4;
+        } else if (isMajor) {
+          ctx.strokeStyle = 'rgba(99, 102, 241, 0.36)';
+          ctx.lineWidth = 1.15;
+        } else if (isTenth) {
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.48)';
+          ctx.lineWidth = 0.85;
+        } else {
+          ctx.strokeStyle = 'rgba(30, 45, 72, 0.32)';
+          ctx.lineWidth = 0.6;
+        }
 
         ctx.beginPath();
-        for (let j = 0; j <= steps * 2; j++) {
-          const y = -HALF_SECTOR + (j / (steps * 2)) * SECTOR_AU;
+        for (let j = 0; j <= segs; j++) {
+          const y = -HALF_SECTOR + (j / segs) * SECTOR_AU;
           const p = warpPoint(coord, y);
           if (j === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
@@ -1760,8 +1666,8 @@
         ctx.stroke();
 
         ctx.beginPath();
-        for (let j = 0; j <= steps * 2; j++) {
-          const x = -HALF_SECTOR + (j / (steps * 2)) * SECTOR_AU;
+        for (let j = 0; j <= segs; j++) {
+          const x = -HALF_SECTOR + (j / segs) * SECTOR_AU;
           const p = warpPoint(x, coord);
           if (j === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
@@ -1773,10 +1679,134 @@
 
     function drawFlatCoordinateGrid() {
       ctx.save();
+      const steps = 120;
+      const stepAU = 0.025;
+      const pxPerMinor = getBasePixelsPerAU() * state.zoom * stepAU;
+      const stride = pxPerMinor >= 6 ? 1 : (pxPerMinor >= 3 ? 2 : 4);
+
+      for (let i = 0; i <= steps; i += stride) {
+        const g = Number((-HALF_SECTOR + i * stepAU).toFixed(4));
+        const isAxis = Math.abs(g) < 1e-5;
+        const isMajor = i % 20 === 0;
+        const isTenth = i % 4 === 0 && !isMajor;
+
+        if (isAxis) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+          ctx.lineWidth = 1.4;
+        } else if (isMajor) {
+          ctx.strokeStyle = 'rgba(99, 102, 241, 0.34)';
+          ctx.lineWidth = 1.1;
+        } else if (isTenth) {
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.48)';
+          ctx.lineWidth = 0.85;
+        } else {
+          ctx.strokeStyle = 'rgba(30, 45, 72, 0.32)';
+          ctx.lineWidth = 0.6;
+        }
+
+        const vTop = auToScreen(g, HALF_SECTOR);
+        const vBot = auToScreen(g, -HALF_SECTOR);
+        ctx.beginPath();
+        ctx.moveTo(vTop.x, vTop.y);
+        ctx.lineTo(vBot.x, vBot.y);
+        ctx.stroke();
+
+        const hLeft = auToScreen(-HALF_SECTOR, g);
+        const hRight = auToScreen(HALF_SECTOR, g);
+        ctx.beginPath();
+        ctx.moveTo(hLeft.x, hLeft.y);
+        ctx.lineTo(hRight.x, hRight.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSectorBoundary() {
+      const tl = auToScreen(-HALF_SECTOR, HALF_SECTOR);
+      const br = auToScreen(HALF_SECTOR, -HALF_SECTOR);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+
+      const origin = auToScreen(0, 0);
+      const pxPerAU = getBasePixelsPerAU() * state.zoom;
+      const orbitRefs = [
+        { r: 0.05, label: '0.05 AU' },
+        { r: 0.10, label: '0.10 AU' },
+        { r: 0.25, label: '0.25 AU' },
+        { r: 0.40, label: '0.40 AU (MERCURY)' },
+        { r: 0.72, label: '0.72 AU (VENUS)' },
+        { r: 1.00, label: '1.00 AU (EARTH)' },
+        { r: 1.40, label: '1.40 AU' }
+      ];
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
       ctx.lineWidth = 1;
-      for (let g = -HALF_SECTOR; g <= HALF_SECTOR + 1e-6; g += 4.0) {
-        const isAxis = Math.abs(g) < 1e-6;
-        ctx.strokeStyle = isAxis ? 'rgba(56, 189, 248, 0.24)' : 'rgba(30, 45, 72, 0.45)';
+      ctx.setLineDash([3, 5]);
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.46)';
+      for (const ref of orbitRefs) {
+        const rPx = ref.r * pxPerAU;
+        if (rPx > 24 && rPx < Math.max(canvasWidth, canvasHeight) * 1.4) {
+          ctx.beginPath();
+          ctx.arc(origin.x, origin.y, rPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillText(ref.label, origin.x + rPx + 4, origin.y - 3);
+        }
+      }
+      ctx.setLineDash([]);
+
+      const tickStep = pxPerAU >= 450 ? 0.1 : (pxPerAU >= 260 ? 0.25 : 0.5);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.58)';
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let x = -HALF_SECTOR; x <= HALF_SECTOR + 1e-6; x += tickStep) {
+        const p = auToScreen(x, HALF_SECTOR);
+        if (p.x >= tl.x && p.x <= br.x) {
+          ctx.fillText(`${x >= 0 ? '+' : ''}${x.toFixed(2)}`, p.x, tl.y - 5);
+        }
+      }
+      ctx.textAlign = 'right';
+      for (let y = -HALF_SECTOR; y <= HALF_SECTOR + 1e-6; y += tickStep) {
+        const p = auToScreen(-HALF_SECTOR, y);
+        if (p.y >= tl.y && p.y <= br.y) {
+          ctx.fillText(`${y >= 0 ? '+' : ''}${y.toFixed(2)}`, tl.x - 6, p.y + 3);
+        }
+      }
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('TACTICAL SECTOR: 3.0 × 3.0 AU (0.025 AU MICRO-GRID)', tl.x + 6, tl.y - 18);
+      ctx.restore();
+    }
+
+    function drawFlatCoordinateGrid() {
+      ctx.save();
+      const steps = 100;
+      const stepAU = 0.1;
+      const pxPerMinor = getBasePixelsPerAU() * state.zoom * stepAU;
+      const stride = pxPerMinor >= 4.5 ? 1 : 5;
+
+      for (let i = 0; i <= steps; i += stride) {
+        const g = Number((-HALF_SECTOR + i * stepAU).toFixed(2));
+        const isAxis = Math.abs(g) < 1e-4;
+        const isMajor = i % 10 === 0;
+        const isHalf = i % 5 === 0 && !isMajor;
+
+        if (isAxis) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+          ctx.lineWidth = 1.35;
+        } else if (isMajor) {
+          ctx.strokeStyle = 'rgba(99, 102, 241, 0.30)';
+          ctx.lineWidth = 1.05;
+        } else if (isHalf) {
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.42)';
+          ctx.lineWidth = 0.8;
+        } else {
+          ctx.strokeStyle = 'rgba(30, 45, 72, 0.28)';
+          ctx.lineWidth = 0.6;
+        }
 
         const vTop = auToScreen(g, HALF_SECTOR);
         const vBot = auToScreen(g, -HALF_SECTOR);
@@ -1803,23 +1833,25 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
 
-      // Draw subtle planetary orbital distance reference rings (1 AU Earth, 5.2 AU Jupiter, 9.5 AU Saturn, 30 AU Neptune)
       const origin = auToScreen(0, 0);
       const pxPerAU = getBasePixelsPerAU() * state.zoom;
       const orbitRefs = [
-        { r: 1.0, label: '1 AU' },
-        { r: 5.2, label: '5.2 AU' },
-        { r: 9.5, label: '9.5 AU' },
-        { r: 30.1, label: '30 AU (NEPTUNE)' }
+        { r: 0.1, label: '0.1 AU' },
+        { r: 0.4, label: '0.4 AU (MERCURY)' },
+        { r: 0.7, label: '0.7 AU (VENUS)' },
+        { r: 1.0, label: '1.0 AU (EARTH)' },
+        { r: 1.5, label: '1.5 AU (MARS)' },
+        { r: 2.8, label: '2.8 AU (BELT)' },
+        { r: 4.5, label: '4.5 AU' }
       ];
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 5]);
       ctx.font = '500 9px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.38)';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.42)';
       for (const ref of orbitRefs) {
         const rPx = ref.r * pxPerAU;
-        if (rPx > 28 && rPx < Math.max(canvasWidth, canvasHeight) * 1.4) {
+        if (rPx > 26 && rPx < Math.max(canvasWidth, canvasHeight) * 1.4) {
           ctx.beginPath();
           ctx.arc(origin.x, origin.y, rPx, 0, Math.PI * 2);
           ctx.stroke();
@@ -1828,10 +1860,28 @@
       }
       ctx.setLineDash([]);
 
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      const tickStep = pxPerAU >= 160 ? 0.5 : 1.0;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let x = -HALF_SECTOR; x <= HALF_SECTOR + 1e-6; x += tickStep) {
+        const p = auToScreen(x, HALF_SECTOR);
+        if (p.x >= tl.x && p.x <= br.x) {
+          ctx.fillText(`${x >= 0 ? '+' : ''}${x.toFixed(1)}`, p.x, tl.y - 5);
+        }
+      }
+      ctx.textAlign = 'right';
+      for (let y = -HALF_SECTOR; y <= HALF_SECTOR + 1e-6; y += tickStep) {
+        const p = auToScreen(-HALF_SECTOR, y);
+        if (p.y >= tl.y && p.y <= br.y) {
+          ctx.fillText(`${y >= 0 ? '+' : ''}${y.toFixed(1)}`, tl.x - 6, p.y + 3);
+        }
+      }
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
       ctx.font = '600 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('SOLAR SYSTEM SECTOR: 80.0 × 80.0 AU', tl.x + 6, tl.y - 6);
+      ctx.fillText('TACTICAL SECTOR: 10.0 × 10.0 AU (0.1 AU SUB-GRID)', tl.x + 6, tl.y - 18);
       ctx.restore();
     }
 
@@ -1989,7 +2039,6 @@
         }
 
         if (b.isBlackHole) {
-          // Accretion disk & relativistic photon ring
           ctx.save();
           ctx.translate(s.x, s.y);
           ctx.rotate(-0.28);
@@ -2041,7 +2090,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Filled directional arrowhead at tip
       const canvasAng = Math.atan2(handle.sy - s.y, handle.sx - s.x);
       const headLen = 10;
       ctx.fillStyle = arrowColor;
@@ -2058,14 +2106,12 @@
       ctx.closePath();
       ctx.fill();
 
-      // Interactive drag ring around arrowhead
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(handle.sx, handle.sy, 7, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Angle readout tag next to thrust arrow tip
       const deg = ((Math.round((ship.thrustAngleRad ?? 0) * 180 / Math.PI) % 360) + 360) % 360;
       ctx.fillStyle = '#fde047';
       ctx.font = '700 9px "JetBrains Mono", monospace';
@@ -2094,14 +2140,12 @@
         ctx.fill();
       }
 
-      // Outer tactical reticle
       ctx.strokeStyle = ship.color;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(s.x, s.y, 12, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Core hull marker
       ctx.fillStyle = ship.color;
       ctx.beginPath();
       ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
@@ -2137,7 +2181,6 @@
      * ============================================================================
      */
     function hitTestEntities(sx, sy) {
-      // Check draggable thrust heading arrow tips first so they are easy to grab
       const alphaHandle = getThrustHandleScreenPos(state.ships.alpha);
       if (Math.hypot(sx - alphaHandle.sx, sy - alphaHandle.sy) <= 13) {
         return { kind: 'thrustHandle', id: 'alpha' };
@@ -2234,78 +2277,79 @@
       document.getElementById('hudPotential').textContent = formatEnergy(field.phi);
 
       const probe = evaluateOpponentAdvantageAtPoint(posAU.x, posAU.y);
-      const dEEl = document.getElementById('hudDeltaEnergy');
-      const dTEl = document.getElementById('hudDeltaTof');
-      const statusEl = document.getElementById('hudAdvStatus');
+      document.getElementById('hudDeltaEnergy').textContent = formatEnergy(probe.deltaEnergy);
+      document.getElementById('hudDeltaTof').textContent = `${probe.oppTofLead >= 0 ? '+' : ''}${(probe.oppTofLead / 60).toFixed(1)}m`;
 
-      dEEl.textContent = `${probe.deltaEnergy >= 0 ? '+' : ''}${formatEnergy(probe.deltaEnergy)}`;
-      const dTMin = probe.deltaTofSec / 60;
-      dTEl.textContent = `${dTMin >= 0 ? '+' : ''}${dTMin.toFixed(1)}m`;
-      statusEl.textContent = probe.status;
-
-      if (probe.score >= 0.16) {
-        statusEl.className = 'px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40 font-bold text-[10px]';
-      } else if (probe.score <= -0.16) {
-        statusEl.className = 'px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold text-[10px]';
+      const statusBadge = document.getElementById('hudAdvStatus');
+      if (probe.score > 0.12) {
+        statusBadge.textContent = 'OPP. ADVANTAGE';
+        statusBadge.className = 'px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-400/40 font-bold text-[10px]';
+      } else if (probe.score < -0.12) {
+        statusBadge.textContent = 'ALPHA HIGH-GROUND';
+        statusBadge.className = 'px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 font-bold text-[10px]';
       } else {
-        statusEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
-      }
-
-      if (state.placingMode) {
-        renderCanvas();
-        return;
+        statusBadge.textContent = 'PARITY';
+        statusBadge.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
       }
 
       if (!state.draggingEntity) {
-        const hit = hitTestEntities(sx, sy);
-        canvas.style.cursor = hit ? 'grab' : (state.layers.dominanceMap && state.dominance.snapOnClick ? 'crosshair' : 'default');
+        if (state.placingMode) {
+          renderCanvas();
+        } else {
+          const hit = hitTestEntities(sx, sy);
+          canvas.classList.toggle('canvas-grab', Boolean(hit));
+        }
         return;
       }
 
-      const scale = getBasePixelsPerAU() * state.zoom;
       if (state.draggingEntity.kind === 'pan') {
-        const dxPx = sx - state.draggingEntity.lastSx;
-        const dyPx = sy - state.draggingEntity.lastSy;
-        state.panX -= dxPx / scale;
-        state.panY += dyPx / scale;
+        const scale = getBasePixelsPerAU() * state.zoom;
+        state.panX -= (sx - state.draggingEntity.lastSx) / scale;
+        state.panY += (sy - state.draggingEntity.lastSy) / scale;
         state.draggingEntity.lastSx = sx;
         state.draggingEntity.lastSy = sy;
         renderCanvas();
         return;
       }
 
+      if (state.draggingEntity.kind === 'thrustHandle') {
+        const ship = state.ships[state.draggingEntity.id];
+        const shipScreen = auToScreen(ship.x, ship.y);
+        ship.thrustAngleRad = Math.atan2(-(sy - shipScreen.y), sx - shipScreen.x);
+        syncVelocityInputs();
+        recalculateAll();
+        return;
+      }
+
       const clampedX = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.x));
       const clampedY = Math.max(-HALF_SECTOR, Math.min(HALF_SECTOR, posAU.y));
 
-      if (state.draggingEntity.kind === 'thrustHandle') {
-        const ship = state.ships[state.draggingEntity.id];
-        const originS = auToScreen(ship.x, ship.y);
-        ship.thrustAngleRad = Math.atan2(-(sy - originS.y), sx - originS.x);
-        syncVelocityInputs();
-      } else if (state.draggingEntity.kind === 'ship') {
+      if (state.draggingEntity.kind === 'ship') {
         state.ships[state.draggingEntity.id].x = clampedX;
         state.ships[state.draggingEntity.id].y = clampedY;
+        recalculateAll();
       } else if (state.draggingEntity.kind === 'body') {
         const body = state.bodies.find(b => b.id === state.draggingEntity.id);
         if (body) {
           body.x = clampedX;
           body.y = clampedY;
           renderBodiesList();
+          recalculateAll();
         }
       }
-
-      recalculateAll();
     }
 
     function handlePointerUp() {
-      state.draggingEntity = null;
-      canvas.classList.remove('canvas-grabbing');
+      if (state.draggingEntity) {
+        state.draggingEntity = null;
+        canvas.classList.remove('canvas-grabbing');
+      }
     }
 
     function handleWheel(e) {
       e.preventDefault();
       const zoomFactor = e.deltaY < 0 ? 1.16 : 0.86;
-      state.zoom = Math.max(0.35, Math.min(60.0, state.zoom * zoomFactor));
+      state.zoom = Math.max(0.5, Math.min(40.0, state.zoom * zoomFactor));
       renderCanvas();
     }
 
@@ -2336,7 +2380,7 @@
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${b.color}"></span>
             <span class="text-slate-200 font-semibold">${b.name}</span>
-            <span class="text-slate-400">(${b.x.toFixed(1)}, ${b.y.toFixed(1)})</span>
+            <span class="text-slate-400">(${b.x.toFixed(3)}, ${b.y.toFixed(3)})</span>
           </div>
           <button data-remove-body="${b.id}" class="text-rose-400 hover:text-rose-300 px-1.5 py-0.5 rounded bg-rose-950/50">DEL</button>
         </div>
@@ -2397,7 +2441,6 @@
     }
 
     function initUI() {
-      // Tab switching
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.tab-btn').forEach(b => {
@@ -2411,13 +2454,12 @@
         });
       });
 
-      // Top HUD Zoom & Clear Controls
       document.getElementById('btnZoomIn').addEventListener('click', () => {
-        state.zoom = Math.min(60.0, state.zoom * 1.35);
+        state.zoom = Math.min(40.0, state.zoom * 1.35);
         renderCanvas();
       });
       document.getElementById('btnZoomOut').addEventListener('click', () => {
-        state.zoom = Math.max(0.35, state.zoom / 1.35);
+        state.zoom = Math.max(0.5, state.zoom / 1.35);
         renderCanvas();
       });
       document.getElementById('btnResetView').addEventListener('click', () => {
@@ -2427,7 +2469,7 @@
         renderCanvas();
       });
       document.getElementById('btnInnerZoom').addEventListener('click', () => {
-        state.zoom = 8.0;
+        state.zoom = 6.0;
         state.panX = 0;
         state.panY = 0;
         renderCanvas();
@@ -2438,12 +2480,11 @@
         recalculateAll();
       });
 
-      // Ship Placement Buttons
       document.getElementById('btnPlaceAlpha').addEventListener('click', () => {
         enterPlacementMode({ kind: 'ship', shipId: 'alpha' }, 'CLICK ON SECTOR GRID TO PLACE SHIP ALPHA');
       });
       document.getElementById('btnPlaceBravo').addEventListener('click', () => {
-        enterPlacementMode({ kind: 'ship', shipId: 'bravo' }, 'CLICK ON SECTOR GRID TO PLACE SHIP BRAVO');
+        enterPlacementMode({ kind: 'ship', shipId: 'bravo' }, 'CLICK ON SECTOR GRID TO PLACE TEST BRAVO');
       });
       document.getElementById('btnCancelPlace').addEventListener('click', exitPlacementMode);
 
@@ -2453,7 +2494,6 @@
         }
       });
 
-      // Celestial Preset Placement Buttons
       document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const key = btn.getAttribute('data-preset');
@@ -2464,7 +2504,6 @@
         });
       });
 
-      // Tactical Layer Toggles
       const bindToggle = (btnId, badgeId, layerKey, color) => {
         document.getElementById(btnId).addEventListener('click', () => {
           state.layers[layerKey] = !state.layers[layerKey];
@@ -2490,7 +2529,6 @@
         recalculateAll();
       });
 
-      // Gravity Amplification Slider & Envelope Duration
       document.getElementById('gravScaleSlider').addEventListener('input', (e) => {
         state.gravExponent = parseFloat(e.target.value);
         const label = state.gravExponent === 0 ? '1× (True Newtonian)' : `10^${state.gravExponent}×`;
@@ -2503,15 +2541,14 @@
         recalculateAll();
       });
 
-      // Quick Scenario Presets
       document.getElementById('scenWellAmbush').addEventListener('click', () => {
         state.bodies = [
           { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.sun, x: 0.0, y: 0.0 },
-          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.jupiter, x: 5.2, y: 0.0 },
-          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: -7.5, y: 5.8 }
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.earth, x: 1.0, y: 0.0 },
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: -0.85, y: 0.72 }
         ];
-        state.ships.alpha = { ...state.ships.alpha, x: -8.0, y: -4.0, vx: 18000, vy: 10000 };
-        state.ships.bravo = { ...state.ships.bravo, x: 11.0, y: 6.0, vx: 0, vy: 0 };
+        state.ships.alpha = { ...state.ships.alpha, x: -0.75, y: -0.50, vx: 18000, vy: 10000 };
+        state.ships.bravo = { ...state.ships.bravo, x: 0.80, y: 0.55, vx: 0, vy: 0 };
         state.gravExponent = 2.0;
         document.getElementById('gravScaleSlider').value = 2.0;
         document.getElementById('gravScaleVal').textContent = '10^2×';
@@ -2522,11 +2559,11 @@
 
       document.getElementById('scenSlingshot').addEventListener('click', () => {
         state.bodies = [
-          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.blackhole, x: -6.0, y: 4.0 },
-          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.sun, x: 8.0, y: -5.0 }
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.blackhole, x: -0.45, y: 0.35 },
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.sun, x: 0.55, y: -0.40 }
         ];
-        state.ships.alpha = { ...state.ships.alpha, x: -16.0, y: -10.0, vx: 25000, vy: 14000 };
-        state.ships.bravo = { ...state.ships.bravo, x: 16.0, y: 10.0, vx: 0, vy: 0 };
+        state.ships.alpha = { ...state.ships.alpha, x: -1.05, y: -0.65, vx: 25000, vy: 14000 };
+        state.ships.bravo = { ...state.ships.bravo, x: 1.05, y: 0.65, vx: 0, vy: 0 };
         state.gravExponent = 1.0;
         document.getElementById('gravScaleSlider').value = 1.0;
         document.getElementById('gravScaleVal').textContent = '10^1×';
@@ -2537,14 +2574,37 @@
 
       document.getElementById('scenEmpty').addEventListener('click', () => {
         state.bodies = [];
-        state.ships.alpha = { ...state.ships.alpha, x: -10.0, y: 0.0, vx: 15000, vy: 0 };
-        state.ships.bravo = { ...state.ships.bravo, x: 10.0, y: 0.0, vx: 0, vy: 0 };
+        state.ships.alpha = { ...state.ships.alpha, x: -0.85, y: 0.0, vx: 15000, vy: 0 };
+        state.ships.bravo = { ...state.ships.bravo, x: 0.85, y: 0.0, vx: 0, vy: 0 };
         syncVelocityInputs();
         renderBodiesList();
         recalculateAll();
       });
 
-      // Phase-Space Dominance & Edge-Case Map Controls
+      document.getElementById('scenSlingshot').addEventListener('click', () => {
+        state.bodies = [
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.blackhole, x: -1.4, y: 1.1 },
+          { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.sun, x: 1.8, y: -1.2 }
+        ];
+        state.ships.alpha = { ...state.ships.alpha, x: -3.2, y: -2.0, vx: 25000, vy: 14000 };
+        state.ships.bravo = { ...state.ships.bravo, x: 3.2, y: 2.0, vx: 0, vy: 0 };
+        state.gravExponent = 1.0;
+        document.getElementById('gravScaleSlider').value = 1.0;
+        document.getElementById('gravScaleVal').textContent = '10^1×';
+        syncVelocityInputs();
+        renderBodiesList();
+        recalculateAll();
+      });
+
+      document.getElementById('scenEmpty').addEventListener('click', () => {
+        state.bodies = [];
+        state.ships.alpha = { ...state.ships.alpha, x: -2.5, y: 0.0, vx: 15000, vy: 0 };
+        state.ships.bravo = { ...state.ships.bravo, x: 2.5, y: 0.0, vx: 0, vy: 0 };
+        syncVelocityInputs();
+        renderBodiesList();
+        recalculateAll();
+      });
+
       const setDominanceMapActive = (active) => {
         state.layers.dominanceMap = active;
         const btn = document.getElementById('toggleDominanceMap');
@@ -2581,7 +2641,6 @@
         recalculateAll();
       });
 
-      // Edge-case scenario buttons in Tab 2
       const loadEdgeScenario = (bodies, alphaCfg, bravoCfg) => {
         state.bodies = bodies;
         state.ships.alpha = { ...state.ships.alpha, ...alphaCfg };
@@ -2596,9 +2655,46 @@
 
       document.getElementById('edgeScenHighGround').addEventListener('click', () => {
         loadEdgeScenario(
-          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 1.5, y: 1.2 }],
-          { x: -2.2, y: -1.6, vx: 8000, vy: 6000 },
-          { x: 1.2, y: 0.9, vx: 0, vy: 0 }
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 0.45, y: 0.35 }],
+          { x: -0.75, y: -0.55, vx: 8000, vy: 6000 },
+          { x: 0.35, y: 0.28, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenSlingshot').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 0.0, y: 0.0 }],
+          { x: -0.85, y: -0.24, vx: 20000, vy: 0 },
+          { x: 0.85, y: 0.24, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenOcclusion').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 0.0, y: 0.0 }],
+          { x: -0.75, y: 0.0, vx: 0, vy: 8000 },
+          { x: 0.75, y: 0.0, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenVelocityFlip').addEventListener('click', () => {
+        loadEdgeScenario(
+          [{ id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.earth, x: 0.0, y: 0.0 }],
+          { x: -0.70, y: -0.35, vx: 28000, vy: 14000 },
+          { x: 0.70, y: 0.35, vx: 0, vy: 0 }
+        );
+      });
+
+      document.getElementById('edgeScenCornerCrossfire').addEventListener('click', () => {
+        state.layers.cornerMissiles = true;
+        syncToggleBadge('toggleCornerMissiles', 'badgeCornerMissiles', true, 'purple');
+        loadEdgeScenario(
+          [
+            { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: -0.40, y: 0.40 },
+            { id: `body-${state.nextBodyId++}`, ...CELESTIAL_PRESETS.saturn, x: 0.40, y: -0.40 }
+          ],
+          { x: -0.65, y: -0.65, vx: 12000, vy: 12000 },
+          { x: 0.65, y: 0.65, vx: 0, vy: 0 }
         );
       });
 
@@ -2639,7 +2735,6 @@
         );
       });
 
-      // Tab 3: Predictive Possibility Graphs & Velocity Inputs
       document.getElementById('togglePredictive').addEventListener('click', (e) => {
         state.layers.predictive = !state.layers.predictive;
         e.target.textContent = state.layers.predictive ? 'ACTIVE' : 'OFF';
@@ -2726,7 +2821,6 @@
         recalculateAll();
       });
 
-      // Canvas Pointer & Wheel Events
       canvas.addEventListener('pointerdown', handlePointerDown);
       window.addEventListener('pointermove', handlePointerMove);
       window.addEventListener('pointerup', handlePointerUp);
@@ -2736,6 +2830,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initUI();
+      syncVelocityInputs();
       renderBodiesList();
       resizeCanvas();
       recalculateAll();
